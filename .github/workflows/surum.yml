@@ -1,0 +1,45 @@
+# v1.0.2 biçiminde etiket konunca: testleri çalıştırır, setup'ı üretir (güncelleme paketi sonra yayın sahibinin bilgisayarında imzalanır: Platform/tools/bricklab-pc-kurulum/OKU.txt) ve TASLAK yayın açar.
+name: Sürüm
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+permissions:
+  contents: write
+jobs:
+  denetim:
+    uses: ./.github/workflows/denetim.yml
+  surum:
+    needs: denetim
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run: { shell: pwsh }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: Etiket ile programdaki sürüm aynı mı
+        run: |
+          $s = $env:GITHUB_REF_NAME.Substring(1)
+          if (-not (Select-String -Path Platform/src/Alachem.BrickLab.PC/Alachem.BrickLab.PC.csproj -SimpleMatch "<InformationalVersion>$s</InformationalVersion>")) { throw "Programdaki sürüm $s değil." }
+          if (-not (Test-Path "surum-notlari/$s.md")) { throw "surum-notlari/$s.md yok." }
+          "SURUM=$s" >> $env:GITHUB_ENV
+      - name: PC programı
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Platform\tools\bricklab-pc-kurulum\paket.ps1 -SkipTests
+      - name: Sağlama dosyası
+        run: |
+          New-Item -ItemType Directory cikti | Out-Null
+          foreach ($d in "BrickLab-Kur-$env:SURUM.exe") {
+            if (-not (Test-Path "Platform/yayin/$d")) { throw "Eksik dosya: $d" }
+            Copy-Item "Platform/yayin/$d" cikti
+          }
+          $t = @(Get-ChildItem cikti -File | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" })
+          [IO.File]::WriteAllText("$PWD/cikti/SHA256SUMS.txt", ($t -join "`n") + "`n")
+      - name: Taslak yayın
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          $on = if ($env:SURUM.Contains('-')) { @('--prerelease') } else { @() }
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem cikti -File).FullName --draft --title "BrickLab $env:SURUM" --notes-file "surum-notlari/$env:SURUM.md" --verify-tag @on
+          if ($LASTEXITCODE) { throw 'Yayın açılamadı.' }

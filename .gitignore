@@ -1,0 +1,17 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+__pycache__/
+yayin/
+cikti/
+*.env
+*.pem
+*.dpapi
+*.pfx
+*.key
+*.age
+*.dump
+pgpass.conf
+!Platform/tools/bricklab-pc-kurulum/pc-acik.pem

@@ -1,0 +1,133 @@
+using System.Drawing;
+using Microsoft.Win32;
+
+namespace BrickLab.PC.Testler;
+
+public sealed class AyarTest
+{
+    /// Derleme, PC paketine girmemesi gereken dosyada durur; dosyasız geçer
+    [Theory] [InlineData("x.sql")] [InlineData("sunucu.env")] [InlineData("Npgsql.dll")] [InlineData("Alachem.BrickLab.dll")] [InlineData(null)]
+    public void YasakDosya_PaketeGiremez(string? ad)
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory); while (!Directory.Exists(Path.Combine(d.FullName, "src", "Alachem.BrickLab.PC"))) d = d.Parent!;
+        var gecici = Directory.CreateTempSubdirectory("bricklab-yasak-").FullName;
+        try
+        {
+            var ek = Path.Combine(gecici, "ek.targets");
+            if (ad is not null) File.WriteAllText(Path.Combine(gecici, ad), "x");
+            File.WriteAllText(ek, ad is null ? "<Project/>" : $"""<Project><ItemGroup><None Include="{Path.Combine(gecici, ad)}" CopyToOutputDirectory="PreserveNewest"/></ItemGroup></Project>""");
+            var b = new System.Diagnostics.ProcessStartInfo("dotnet") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+            foreach (var x in new[] { "msbuild", Path.Combine(d.FullName, "src", "Alachem.BrickLab.PC", "Alachem.BrickLab.PC.csproj"), "-nologo", "-nodeReuse:false", "-t:YasakDosyaDenetle", "-p:CustomAfterMicrosoftCommonTargets=" + ek }) b.ArgumentList.Add(x);
+            using var s = System.Diagnostics.Process.Start(b)!; var cikti = s.StandardOutput.ReadToEnd(); s.WaitForExit();
+            if (ad is null) Assert.True(s.ExitCode == 0, cikti);
+            else { Assert.NotEqual(0, s.ExitCode); Assert.Contains(ad, cikti); }
+        }
+        finally { Directory.Delete(gecici, true); }
+    }
+
+    [Theory]
+    [InlineData("https://bricklab.ornek-ag.ts.net", "https://bricklab.ornek-ag.ts.net")] [InlineData(" Bricklab.Ornek.ts.net/ ", "https://bricklab.ornek.ts.net")]
+    [InlineData("http://bricklab.ornek.ts.net", null)] [InlineData("https://bricklab.ornek.ts.net:8443", "https://bricklab.ornek.ts.net:8443")] [InlineData("https://bricklab.ornek.ts.net/yol", null)] [InlineData("https://a@bricklab.ornek.ts.net", null)]
+    [InlineData("https://bricklab.ornek.ts.net.kotu.com", null)] [InlineData("https://ornek.ts.net", null)] [InlineData("https://kotu.com", null)] [InlineData("https://localhost:24951", null)] [InlineData("https://-a.b.ts.net", null)]
+    [InlineData("http://localhost:49740", "http://localhost:49740")] [InlineData(" http://LOCALHOST:49740/ ", "http://localhost:49740")] [InlineData("http://localhost:49741", null)] [InlineData("http://localhost", null)] [InlineData("http://localhost:49740/yol", null)] [InlineData("http://127.0.0.1:49740", null)] [InlineData("http://[::1]:49740", null)]
+    [InlineData("https://localhost:49740", null)] [InlineData("localhost:49740", null)] [InlineData("http://localhost:49740@kotu.com", null)] [InlineData("http://a@localhost:49740", null)] [InlineData("http://localhost.kotu.com:49740", null)] [InlineData("http://localhost:497400", null)]
+    [InlineData("Bricklab.Ornek.ts.net:49755/", "https://bricklab.ornek.ts.net:49755")] [InlineData("https://bricklab.ornek.ts.net:443", "https://bricklab.ornek.ts.net")] [InlineData("https://bricklab.ornek.ts.net:0", null)] [InlineData("https://bricklab.ornek.ts.net:65536", null)] [InlineData("https://bricklab.ornek.ts.net:", null)] [InlineData("https://bricklab.ornek.ts.net:8443/yol", null)] [InlineData("http://bricklab.ornek.ts.net:8443", null)]
+    [InlineData("https://a.b.ts.net\n", "https://a.b.ts.net")] [InlineData("", null)] [InlineData(null, null)]
+    public void AdresKurali(string? yazi, string? beklenen) => Assert.Equal(beklenen, Adres.Coz(yazi) is { } u ? Adres.Yaz(u) : null);
+
+    [Fact] public void YerelAdres_YalnizGelistirmede() { Assert.NotNull(Adres.Coz("https://localhost:24951", true)); Assert.Null(Adres.Coz("http://localhost:24951", true)); Assert.Null(Adres.Coz("https://localhost:1@kotu.com", true)); }
+
+    [Theory] [InlineData("4.0.0-beta.1", "4.0.0-beta.2", -1)] [InlineData("4.0.0-beta.5", "1.0.0", -1)] [InlineData("1.0.1", "1.0.0", 1)] [InlineData("4.0.0-beta.10", "4.0.0-beta.9", 1)] [InlineData("4.0.0", "4.0.0-beta.9", 1)] [InlineData("4.0.0", "4.0.0", 0)] [InlineData("4.10.0", "4.9.9", 1)] [InlineData("bozuk", "4.0.0", 0)]
+    public void SurumSirasi(string a, string b, int f) => Assert.Equal(f, Math.Sign(Surum.Karsilastir(a, b)));
+
+    [Fact] public void Profil_HerAdresteAyri() { var a = new PcAyar("k", 1, Adres.Coz("a.b.ts.net")); Assert.NotEqual(a.Profil, (a with { Hedef = Adres.Coz("c.b.ts.net") }).Profil); }
+
+    [Fact] public void ProvaAdresi_AyardanOkunur_IletiPiDemez()
+    {
+        var kok = Path.Combine(Path.GetTempPath(), "bricklab-pc-test-" + Guid.NewGuid().ToString("N"));
+        try { PcAyar.Yaz(kok, Adres.Coz(Adres.Prova)!); Assert.Equal(Adres.Prova, Adres.Yaz(PcAyar.Oku(kok, 1).Hedef!)); } finally { Directory.Delete(kok, true); }
+        Assert.DoesNotContain("Raspberry", BagDurum.Yap(BagDurum.YanitYok, null, true).Ileti); Assert.Contains("Raspberry", BagDurum.Yap(BagDurum.YanitYok).Ileti);
+    }
+
+    [Theory] [InlineData("http://localhost:49730/", true, false)] [InlineData("http://localhost:49731/", false, false)] [InlineData("https://localhost:49730/", false, false)] [InlineData("http://localhost:49730@kotu.com/", false, false)]
+    [InlineData("https://www.bricklink.com/x?S=1", false, true)] [InlineData("file:///c:/x.exe", false, false)] [InlineData("ms-settings:", false, false)] [InlineData("https://a:b@site.com/", false, false)] [InlineData("http://127.0.0.1:80/", false, false)] [InlineData("javascript:alert(1)", false, false)] [InlineData(null, false, false)]
+    public void Gezinme_YalnizUygulama_DisariYalnizWeb(string? adres, bool ic, bool dis) { Assert.Equal(ic, Gezinme.Ic(adres, "http://localhost:49730")); Assert.Equal(dis, Gezinme.Dis(adres)); }
+
+    [Fact] public void PencereYeri_EkranDisindaysaKullanilmaz()
+    {
+        Rectangle[] e = [new(0, 0, 1920, 1040)]; Assert.Equal(new Rectangle(100, 100, 800, 700), new PencereYeri(100, 100, 800, 700).Uygun(e)); Assert.Null(new PencereYeri(2500, 100, 800, 700).Uygun(e)); Assert.Null(new PencereYeri(100, 1035, 800, 700).Uygun(e)); Assert.Null(new PencereYeri().Uygun(e));
+    }
+
+    [Fact] public void KapiIletisi_TamSurum() { Assert.Contains("tam sürümü çalışıyor", Pencere.KapiIletisi("alachem.bricklab", 49730)); foreach (var e in new[] { "alachem.brickoto", "brickoto" }) Assert.Contains("eski BrickOto çalışıyor", Pencere.KapiIletisi(e, 49730)); Assert.Contains("başka bir program", Pencere.KapiIletisi("node", 49730)); }
+}
+
+public sealed class KurulumTest : IDisposable
+{
+    readonly string _kok = Path.Combine(Path.GetTempPath(), "bricklab pc test ğü & % " + Guid.NewGuid().ToString("N")); readonly string _kayit = @"Software\AlachemDeneme-" + Guid.NewGuid().ToString("N");
+    readonly KurYerleri _yer; readonly Kurulum _k; readonly string _setup;
+    public KurulumTest()
+    {
+        _yer = new(Path.Combine(_kok, "Program"), Path.Combine(_kok, "Veri"), Path.Combine(_kok, "Masaustu"), Path.Combine(_kok, "Baslat"), _kayit); _k = new(_yer, 24953);
+        Directory.CreateDirectory(_kok); _setup = Path.Combine(_kok, "BrickLab-Kur.exe"); File.WriteAllText(_setup, "bir");
+    }
+    public void Dispose() { Registry.CurrentUser.DeleteSubKeyTree(_kayit, false); Directory.Delete(_kok, true); }
+    object? Kayit(string ad) { using var a = Registry.CurrentUser.OpenSubKey(_kayit); return a?.GetValue(ad); }
+    static readonly Uri A = Adres.Coz("a.b.ts.net")!;
+
+    [Fact] public void Kur_UstuneKur_Kaldir()
+    {
+        _k.Kur(_setup, A, true);
+        Assert.Equal("bir", File.ReadAllText(_yer.Exe)); Assert.Equal(A, PcAyar.Oku(_yer.Veri, 1).Hedef); Assert.Equal(Surum.Bu, _k.KuruluSurum); Assert.Equal($"\"{_yer.Exe}\" --kaldir", Kayit("UninstallString"));
+        foreach (var k in new[] { _yer.Masaustu, _yer.Baslat }) Assert.Equal(_yer.Exe, Kisayol.Hedef(Path.Combine(k, "BrickLab.lnk")), true);
+        Assert.True(new FileInfo(Path.Combine(_yer.Program, "LISANSLAR.md")).Length > 0);
+
+        File.WriteAllText(_setup, "iki"); File.Delete(Path.Combine(_yer.Masaustu, "BrickLab.lnk")); var kopya = Path.Combine(_yer.Veri, "pencere", "x"); Directory.CreateDirectory(kopya); File.WriteAllText(Path.Combine(kopya, "liste"), "1");
+        _k.Kur(_setup, null, _k.MasaustuVar);
+        Assert.Equal("iki", File.ReadAllText(_yer.Exe)); Assert.Equal(A, PcAyar.Oku(_yer.Veri, 1).Hedef); Assert.True(File.Exists(Path.Combine(kopya, "liste"))); Assert.False(File.Exists(Path.Combine(_yer.Masaustu, "BrickLab.lnk")));
+        Assert.Equal(Adres.Yaz(A), _k.OnAdres(null));
+
+        _k.Kaldir(false);
+        Assert.False(Directory.Exists(_yer.Program)); Assert.Null(Kayit("DisplayName")); Assert.False(File.Exists(Path.Combine(_yer.Baslat, "BrickLab.lnk"))); Assert.True(File.Exists(Path.Combine(kopya, "liste"))); Assert.Equal(A, PcAyar.Oku(_yer.Veri, 1).Hedef);
+        File.WriteAllText(Path.Combine(_yer.Veri, "kullanicinin.txt"), "x"); _k.Kaldir(true);
+        Assert.Equal(["kullanicinin.txt"], Directory.GetFileSystemEntries(_yer.Veri).Select(Path.GetFileName)); File.Delete(Path.Combine(_yer.Veri, "kullanicinin.txt")); _k.Kaldir(true); Assert.False(Directory.Exists(_yer.Veri));
+    }
+
+    [Fact] public void UygulamalarListesi_VeGorevCubuguKimligi()
+    {
+        _k.Kur(_setup, A, true); Assert.Equal(("BrickLab", "ALACHEM", _yer.Exe, Surum.Bu), (Kayit("DisplayName"), Kayit("Publisher"), Kayit("DisplayIcon"), Kayit("DisplayVersion"))); Assert.IsType<int>(Kayit("EstimatedSize"));
+        Assert.Equal(KurYerleri.UygulamaKimligi, Kisayol.KimlikOku(Path.Combine(_yer.Baslat, "BrickLab.lnk"))); Assert.True(new FileInfo(Path.Combine(_yer.Program, "WebView2Loader.dll")).Length > 50_000);
+        // Uygulamanın kendi klasörleri veriyle birlikte silinir
+        foreach (var a in new[] { "uygulama", "guncelleme" }) { Directory.CreateDirectory(Path.Combine(_yer.Veri, a)); File.WriteAllText(Path.Combine(_yer.Veri, a, "x"), "1"); } File.WriteAllText(Path.Combine(_yer.Veri, "pencere.json"), "{}");
+        _k.Kaldir(true); Assert.False(Directory.Exists(_yer.Veri)); Assert.False(Directory.Exists(_yer.Program));
+    }
+
+    [Fact] public void YaridaKalanKurulum_EskisiDurur()
+    {
+        _k.Kur(_setup, A, false); using (var a = Registry.CurrentUser.OpenSubKey(_kayit, true)!) a.SetValue("DisplayVersion", "1.0.0"); File.WriteAllText(_setup, "iki");
+        // Exe yerine geçtikten sonraki adım olmuyor
+        var l = Path.Combine(_yer.Program, "LISANSLAR.md"); File.Delete(l); Directory.CreateDirectory(l);
+        Assert.Throws<Kurulum.KurHatasi>(() => _k.Kur(_setup, null, false)); Assert.Equal("bir", File.ReadAllText(_yer.Exe)); Assert.Equal("1.0.0", _k.KuruluSurum); Assert.False(File.Exists(_yer.Exe + ".yeni")); Assert.Equal(A, PcAyar.Oku(_yer.Veri, 1).Hedef);
+        Directory.Delete(l);
+        // Exe hiç değişemiyor (başka program tutuyor)
+        using (File.Open(_yer.Exe, FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.Throws<Kurulum.KurHatasi>(() => _k.Kur(_setup, null, false)); Assert.Equal("bir", File.ReadAllText(_yer.Exe)); Assert.False(File.Exists(_yer.Exe + ".eski"));
+        // Yanda kalan yarım dosya sonraki kurulumu bozmaz; eskisi yeni sürüm açılana dek durur
+        File.WriteAllText(_yer.Exe + ".yeni", "yar"); _k.Kur(_setup, null, false); Assert.Equal("iki", File.ReadAllText(_yer.Exe)); Assert.Equal("bir", File.ReadAllText(_yer.Exe + ".eski")); Assert.Equal(Surum.Bu, _k.KuruluSurum);
+        _k.EskiyiSil(); Assert.False(File.Exists(_yer.Exe + ".eski"));
+    }
+
+    [Fact] public void TamSurumunKisayolu_Durur()
+    {
+        Directory.CreateDirectory(_yer.Masaustu); var tam = Path.Combine(_yer.Masaustu, "BrickLab.lnk"); var baska = Path.Combine(_kok, "BrickLab-ac.cmd"); File.WriteAllText(baska, ""); Kisayol.Yaz(tam, baska, "tam");
+        _k.Kur(_setup, A, true); Assert.Equal(baska, Kisayol.Hedef(tam), true); Assert.Equal(_yer.Exe, Kisayol.Hedef(Path.Combine(_yer.Masaustu, "BrickLab PC.lnk")), true);
+        _k.Kaldir(true); Assert.True(File.Exists(tam)); Assert.False(File.Exists(Path.Combine(_yer.Masaustu, "BrickLab PC.lnk")));
+    }
+
+    [Fact] public void DahaYeniKurulu_Bilinir() { _k.Kur(_setup, A, false); using (var a = Registry.CurrentUser.OpenSubKey(_kayit, true)!) a.SetValue("DisplayVersion", "99.0.0"); Assert.True(_k.DahaYeniKurulu); }
+
+    [Fact] public void OnAdres_YandakiDosyadan_KotuAdresAlinmaz()
+    {
+        Assert.Equal("", _k.OnAdres(_kok)); var d = Path.Combine(_kok, "BrickLab-adres.txt"); File.WriteAllText(d, "http://a.b.ts.net"); Assert.Equal("", _k.OnAdres(_kok)); File.WriteAllText(d, "https://a.b.ts.net\r\n"); Assert.Equal("https://a.b.ts.net", _k.OnAdres(_kok));
+    }
+
+    [Fact] public void BozukAyar_BaskaAdreseGitmez() { Directory.CreateDirectory(_yer.Veri); foreach (var s in new[] { "{", "[]", "{\"hedef\":5}", "{\"hedef\":\"https://kotu.com\"}" }) { File.WriteAllText(Path.Combine(_yer.Veri, "ayar.json"), s); Assert.Null(PcAyar.Oku(_yer.Veri, 1).Hedef); } }
+}

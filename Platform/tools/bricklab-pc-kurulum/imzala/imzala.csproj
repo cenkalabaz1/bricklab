@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Yalnız yayın hazırlayan bilgisayarda çalışır (paket.ps1, anahtar-uret.ps1); dağıtılmaz. İmza metni PC uygulamasıyla ortak dosyadan gelir. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms><!-- DPAPI (ProtectedData) masaüstü çatısında -->
+    <RootNamespace>BrickLab.PC</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="..\..\..\src\Alachem.BrickLab.PC\PaketImza.cs" Link="PaketImza.cs" /></ItemGroup>
+</Project>
