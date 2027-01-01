@@ -13,11 +13,11 @@ export function serit(d,sonra){
  if(d.durum==='hata'&&sonra!==d.surum)return {bicim:'hata',yazi:'Güncellenemedi: '+(d.hata||'bilinmeyen neden')};
  return {bicim:'yok',yazi:''};
 }
-// Üst çubuktaki hap: {ad, durum, c}. bu: programın sürümü bilinmiyorsa arayüzünki
+// Üst çubuktaki hap: {ad, durum, c, ipucu}. Yeni sürüm varsa "Güncelleme", yoksa "Güncel"; denetlenmediyse sürüm yazar. bu: programın sürümü bilinmiyorsa arayüzünki
 export function hap(d,bu){
- const ad=d.var?'Yeni sürüm '+d.surum:'Sürüm '+(d.kurulu||bu);
- if(surer(d))return {ad,durum:d.durum==='iniyor'?'iniyor %'+(d.yuzde||0):'kuruluyor',c:' suruyor'};
- return {ad,durum:d.durum==='hata'?'kurulamadı':d.var?'indir ve kur':d.denetlendi?'güncel':'kurulu',c:d.var?' yeni':''};
+ const s='Sürüm '+(d.kurulu||bu),ad=d.var?'Güncelleme':d.denetlendi?'Güncel':s,ipucu=d.var?'Yeni sürüm '+d.surum:s;
+ if(surer(d))return {ad,durum:d.durum==='iniyor'?'iniyor %'+(d.yuzde||0):'kuruluyor',c:' suruyor',ipucu};
+ return {ad,durum:d.durum==='hata'?'kurulamadı':'',c:d.var?' yeni':'',ipucu};
 }
 async function sor(baslat){
  const r=await fetch('/pc/guncelleme'+(baslat?'/baslat':''),{cache:'no-store',signal:AbortSignal.timeout(15000),...(baslat?{method:'POST',headers:{'X-BrickLab':'1'}}:{})});
@@ -41,7 +41,7 @@ export function guncelleHapi(a){
  const yenilikler=async()=>{const yeni=son.var,d=yeni?son:a.bu;if(await pencere('BrickLab '+d.surum,h('div.pcyenilik',{},h('small',{},gun(d.tarih)),h('ul',{},d.notlar.map(x=>h('li',{},Array.isArray(x)?x[0]:x))),yeni&&h('p',{},'Güncellerken BrickLab kapanıp yeniden açılır. Listelerin ve ayarların durur.')),[['Kapat',null],...(!yeni||surer(son)?[]:[['Güncelle',()=>true,'ana']])]))await baslat();};
  const e=h('button.surumhap',{type:'button',hidden:true,onclick:dene(yenilikler)},a.ikon,ad,durum);
  if(yok)return e;
- const yaz=()=>{e.hidden=!son;if(!son)return;const x=hap(son,a.bu.surum);e.className='surumhap'+x.c;ad.textContent=x.ad;durum.textContent=x.durum;e.title=x.ad+' · '+x.durum;};
+ const yaz=()=>{e.hidden=!son;if(!son)return;const x=hap(son,a.bu.surum);e.className='surumhap'+x.c;ad.textContent=x.ad;durum.textContent=x.durum;durum.hidden=!x.durum;e.title=x.ipucu;};
  bagla.hap=()=>{if(e.isConnected)yaz();};yaz();if(!son||!sayac)yenile();return e;
 }
 export function guncelleSeridi(a){

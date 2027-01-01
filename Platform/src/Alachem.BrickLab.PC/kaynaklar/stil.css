@@ -504,7 +504,7 @@ textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px s
 .surumhap{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;margin:0;padding:4px 12px 4px 9px;border:1px solid var(--cizgi2);border-radius:99px;background:none;box-shadow:none;font-size:13px;font-weight:600;color:var(--soluk);white-space:nowrap}.surumhap[hidden]{display:none}
 .surumhap svg{width:16px;height:16px}.surumhap b{font-weight:650;color:var(--yazi)}.surumhap.yeni{border-color:var(--vurgu);color:var(--vurgu)}.surumhap.yeni b{color:inherit}.surumhap.yeni span::before{content:'· '}
 .surumhap.suruyor svg{animation:hapdon 1s linear infinite}@keyframes hapdon{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.surumhap.suruyor svg{animation:none}}
-.serit:has(.surumhap:not([hidden])) .surumno{display:none}@media(max-width:699px){.surumhap span{display:none}}@media(max-width:479px){.serit:has(.surumhap:not([hidden])) .konum{visibility:hidden}.surumhap{padding:4px 9px}.surumhap b{display:none}.serit:has(.surumhap:not([hidden])) .surumno{display:inline}}
+@media(max-width:699px){.surumhap span{display:none}}@media(max-width:479px){.serit:has(.surumhap:not([hidden])) .surumno{display:none}.serit:has(.surumhap:not([hidden])) .konum{visibility:hidden}.surumhap{padding:4px 9px}.surumhap b{display:none}.serit:has(.surumhap:not([hidden])) .surumno{display:inline}}
 @media(hover:none){.surumhap{min-height:44px;margin:-4px 0}}
 
 /* Sunucu yedeği (yedek.js) */
