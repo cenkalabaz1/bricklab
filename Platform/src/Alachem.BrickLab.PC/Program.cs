@@ -37,7 +37,7 @@ static class Program
 
     static int Kur(string[] arg, int kapi)
     {
-        var k = new Kurulum(KurYerleri.Varsayilan(), kapi); var on = k.OnAdres(Path.GetDirectoryName(Environment.ProcessPath));
+        var k = new Kurulum(KurYerleri.Varsayilan(), kapi); var on = k.OnAdres(Path.GetDirectoryName(Environment.ProcessPath)); if (on == "" && !KurYerleri.Deneme) on = Ag.Sunucumuz();
         if (!_sessiz)
         {
             using var e = new Sihirbaz(on, k); Application.Run(e);
@@ -93,7 +93,7 @@ static class Program
         finally { tek.ReleaseMutex(); }
     }
 
-    static Uri? AdresSor(PcAyar ayar) { if (_sessiz) return null; using var e = new Ekran(ayar.Hedef is null ? PcAyar.PaketHedefi : Adres.Yaz(ayar.Hedef)); Application.Run(e); return e.Secilen; }
+    static Uri? AdresSor(PcAyar ayar) { if (_sessiz) return null; using var e = new Ekran(ayar.Hedef is null ? "" : Adres.Yaz(ayar.Hedef)); Application.Run(e); return e.Secilen; }
 
     static int Calis(int kapi, Gunluk gunluk, EventWaitHandle goster, EventWaitHandle adres)
     {
@@ -104,7 +104,8 @@ static class Program
             var ayar = PcAyar.Oku(kapi: kapi);
             if (ayar.Hedef is null)
             {
-                if (AdresSor(ayar) is not { } u) { if (_sessiz) Bildir(Adres.Kural); return 2; }
+                // Adres sorulmaz: pakete yazılan ya da kendi sunucumuz. Yalnız ikisi de bulunamazsa (Tailscale kapalı) pencere çıkar
+                if ((Adres.Coz(PcAyar.PaketHedefi, PcAyar.GelistirmeMi) ?? (PcAyar.Deneme ? null : Adres.Coz(Ag.Sunucumuz())) ?? AdresSor(ayar)) is not { } u) { if (_sessiz) Bildir(Adres.Kural); return 2; }
                 PcAyar.Yaz(ayar.Kok, u); ayar = PcAyar.Oku(kapi: kapi); adres.Reset();
             }
             if (Oturum(ayar, gunluk, goster, adres, kapat) is { } son) return son;

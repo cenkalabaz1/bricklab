@@ -1,6 +1,10 @@
 // Sürüm notları: tek kaynak. En yeni üstte; ilk satırın sürümü Program.cs'teki Surum ile aynıdır (arayuz.test.mjs ve GorusTest denetler).
 // Not: yazı ya da [yazı, görüş numarası]. Numara yazılırsa görüşün sahibi "Sürüm notu"na oradan ulaşır.
 export const SURUMLER=[
+{surum:'1.0.12',tarih:'2027-01-01',notlar:[
+ 'Kurulumda klasör seçilebiliyor: "Gözat" düğmesi eklendi',
+ 'Sunucu adresi sorulmuyor, program kendi sunucusunu buluyor; ayarlardan değişir'
+]},
 {surum:'1.0.11',tarih:'2027-01-01',notlar:[
  'Üstteki sürüm düğmesi kısaldı: güncelleme varsa "Güncelleme", yoksa "Güncel" yazar'
 ]},
