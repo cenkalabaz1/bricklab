@@ -1,6 +1,8 @@
 // Sürüm notları: tek kaynak. En yeni üstte; ilk satırın sürümü Program.cs'teki Surum ile aynıdır (arayuz.test.mjs ve GorusTest denetler).
 // Not: yazı ya da [yazı, görüş numarası]. Numara yazılırsa görüşün sahibi "Sürüm notu"na oradan ulaşır.
 export const SURUMLER=[
+{surum:'1.0.9',tarih:'2027-01-01',notlar:[
+ 'Menü yazısı ve simgeler yenilendi; öbür ALACHEM uygulamalarıyla aynı görünümde.']},
 {surum:'1.0.8',tarih:'2027-01-01',notlar:[
  'Özet sayfasında listelerinin değeri yan yana çubuklarla görünüyor.']},
 {surum:'1.0.7',tarih:'2026-12-31',notlar:[
