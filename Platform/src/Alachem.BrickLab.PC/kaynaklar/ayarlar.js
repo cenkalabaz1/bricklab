@@ -11,10 +11,10 @@ import {SURUMLER} from './surumler.js';
 
 // Menü: [grup, [bölüm, ad, simge, bölümün başındaki açıklama]]
 export const GRUPLAR=[
- ['Uygulama',[['gorunum','Görünüm','gunes','Renkler ve yazı. Bütün cihazlarında aynı olur.'],['liste','Liste ve tarama','liste','Listede ne öne çıksın, kamera nasıl çalışsın.'],['sunucu','Sunucu','durum','Listelerinin durduğu sunucunun adresi ve bağlantısı.']]],
+ ['Uygulama',[['gorunum','Görünüm','gunes','Renkler ve yazı. Bütün cihazlarında aynı olur.'],['liste','Liste ve tarama','liste','Listede ne öne çıksın, kamera nasıl çalışsın.'],['sunucu','Sunucu','sunucu','Listelerinin durduğu sunucunun adresi ve bağlantısı.']]],
  ['Veri',[['fiyat','Fiyat','etiket','Fiyat nereden gelsin, ne sıklıkta yenilensin.'],['katalog','Katalog','kareler','Herkesin ortak kullandığı ürün kayıtları.'],['dosya','Dosya ve yedek','getir','Listelerini dosyadan al, dosyaya ver, yedekle.']]],
  ['Hesap',[['hesap','Hesap','kisi','Bilgilerin, parolan ve verilerin.'],['yasal','Gizlilik ve yasal','kilit','Hangi verinin neden işlendiği ve kullanım koşulları.']]],
- ['Destek',[['gorus','Görüş bildir','kalem','Fikrini, gördüğün hatayı ya da sorunu yaz. Yanıtı burada okursun.'],['hakkinda','Hakkında','info','Sürüm, yenilikler ve özellikler.']]]];
+ ['Destek',[['gorus','Görüş bildir','gorus','Fikrini, gördüğün hatayı ya da sorunu yaz. Yanıtı burada okursun.'],['hakkinda','Hakkında','info','Sürüm, yenilikler ve özellikler.']]]];
 export const BOLUMLER=GRUPLAR.flatMap(g=>g[1]);
 // Menüde olmayan alt sayfalar: [ad, üst bölüm, açıklama]
 export const ALT={ozellik:['Özellikler','hakkinda','Dokununca ilgili yere gider.']};
@@ -236,12 +236,12 @@ export function kur(o){
   const s=isaretler();
   // Telefonda Hesap satırı yok: üstteki kişi kartı aynı yere gider
   const g=o.pc.matches?GRUPLAR:[...GRUPLAR.slice(0,2),['Diğer',GRUPLAR.slice(2).flatMap(x=>x[1]).filter(b=>b[0]!=='hesap')]];
-  return g.map(([y,l])=>h('div.mgrup',{role:'group','aria-label':y},h('h2',{},y),h('div.bolumler',{},l.map(([k,ad,i])=>h('button.secenek'+(s[k]?'.isaretli':''),{type:'button','data-ayar':'b-'+k,'aria-current':acik===k?'page':null,onclick:()=>ac(k)},ikon(I[i]),h('span',{},ad,h('small',{},s[k]||degerler[k]())),s[k]&&h('i.nokta',{'aria-hidden':'true'}),ikon(I.sag))))));
+  return g.map(([y,l])=>h('div.mgrup',{role:'group','aria-label':y},h('h2',{},y),h('div.bolumler',{},l.map(([k,ad,i])=>h('button.secenek'+(s[k]?'.isaretli':''),{type:'button','data-ayar':'b-'+k,'aria-current':acik===k?'page':null,onclick:()=>ac(k)},ikon(I[i],1),h('span',{},ad,h('small',{},s[k]||degerler[k]())),s[k]&&h('i.nokta',{'aria-hidden':'true'}),ikon(I.sag))))));
  }
  const kosul=k=>k==='anahtar'?!!ayar().api:k==='sunucuyedek'?YD.gorunur():true;
  function sonuclar(){
   const l=ara(metin,kosul);if(!l.length)return [h('p.bossonuc',{},'"'+metin.trim()+'" için ayar bulunamadı.')];
-  return [h('div.bolumler',{role:'group','aria-label':'Bulunan ayarlar'},l.map(([b,k,ad])=>h('button.secenek',{type:'button',onclick:()=>ac(b,k)},ikon(I[BOLUMLER.find(x=>x[0]===b)[2]]),h('span',{},ad,h('small',{},bolumAd(b))),ikon(I.sag))))];
+  return [h('div.bolumler',{role:'group','aria-label':'Bulunan ayarlar'},l.map(([b,k,ad])=>h('button.secenek',{type:'button',onclick:()=>ac(b,k)},ikon(I[BOLUMLER.find(x=>x[0]===b)[2]],1),h('span',{},ad,h('small',{},bolumAd(b))),ikon(I.sag))))];
  }
  function menuKap(acik){
   const g=h('div.menuic'),say=h('span.gizli',{role:'status'}),sil=simge(I.kapat,'Aramayı temizle',()=>{metin=i.value='';ciz();i.focus();}),
@@ -269,7 +269,7 @@ export function kur(o){
  }
  function sayfa(){
   if(!odak)odakTut();const pc=o.pc.matches,sec=pc?bolum||'gorunum':bolum,alt=ALT[sec],eskiMenu=document.querySelector('#sayfa .ayarmenu')?.scrollTop||0;
-  const ust=h('div.bas2.ayarbas',{},!pc&&sec&&simge(I.geri,alt?'Geri':'Ayarlara dön',geri,'.geri'),h('h1',{tabIndex:-1},!pc&&sec?bolumAd(sec):'Ayarlar'));
+  const ust=h('div.bas2.ayarbas',{},!pc&&sec&&simge(I.geri,alt?'Geri':'Ayarlara dön',geri,'.geri'),(pc||!sec)&&ikon(I.ayar,1),h('h1',{tabIndex:-1},!pc&&sec?bolumAd(sec):'Ayarlar'));
   const ic=sec&&h('div.ayaricerik',{'data-kay':'ayar-'+sec},h('div.bolumbas',{},pc&&alt&&simge(I.geri,'Geri',geri,'.geri'),h('div',{},pc&&h('h2',{},bolumAd(sec)),h('p',{},alt?.[2]||BOLUMLER.find(b=>b[0]===sec)[3]))),sekmele(sec,icerik[sec]()));
   if(kayitli&&ic&&Date.now()-kayitli.t<2500)ic.querySelector('[data-ayar="'+kayitli.k+'"]')?.closest('section').querySelector('h2')?.append(h('span.kayitli',{'aria-hidden':'true'},ikon(I.tik),kayitli.y));
   if(pc||!sec){

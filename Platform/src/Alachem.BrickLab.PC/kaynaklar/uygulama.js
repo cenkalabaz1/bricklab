@@ -29,11 +29,47 @@ function h(ad,oz={},...ic){
  }
  e.append(...ic.flat().filter(x=>x!=null&&x!==false));return e;
 }
-function ikon(d){
- const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
- s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',d);s.append(p);return s;
+// Renkli simgeler (Alachemin'deki gorsel/*.svg dili): menü, menü satırı, sayfa başlığı ve boş ekran. $ad geçişli dolgu rengidir.
+const GECIS={mavi:'7fb0ff 4656e0',mercan:'ff9a6c ee3f7a',yesil:'7ff0bd 22a877',gri:'c2cbe0 6b7899',sari:'ffcf6b f28a2e',krem:'ffe5b8 f0bd7c',mor:'8b6bff 4c39d6',cam:'7ee0ff 3a63f0'};
+const RENKLI={
+ ev:'<path d="M32 5 60 29a3 3 0 0 1-2 5.300H6A3 3 0 0 1 4 29Z" fill="$mercan"/><path d="M11 32h42v22a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5Z" fill="$krem"/><path d="M26 59V44a6 6 0 0 1 12 0v15Z" fill="#b23a5e"/><rect x="16" y="37" width="8" height="8" rx="2" fill="#fff"/><rect x="40" y="37" width="8" height="8" rx="2" fill="#fff"/>',
+ liste:'<rect x="6" y="8" width="14" height="48" rx="4" fill="$mavi"/><rect x="22" y="14" width="13" height="42" rx="4" fill="$mercan"/><rect x="37" y="9" width="14" height="47" rx="4" fill="$yesil" transform="rotate(-11 44 56)"/><rect x="9" y="14" width="8" height="3" rx="1.5" fill="#fff"/><rect x="25" y="20" width="7" height="3" rx="1.5" fill="#fff"/><rect x="3" y="56" width="58" height="4" rx="2" fill="#8d97ab"/>',
+ kamera:'<path d="M19 18l5-9h16l5 9Z" fill="$gri"/><rect x="4" y="16" width="56" height="42" rx="11" fill="$mavi"/><circle cx="32" cy="37" r="15" fill="#232838"/><circle cx="32" cy="37" r="9" fill="$cam"/><circle cx="29" cy="34" r="3" fill="#fff"/><circle cx="49" cy="26" r="3.5" fill="#ffd166"/>',
+ ara:'<rect x="36" y="42" width="28" height="11" rx="5" fill="$sari" transform="rotate(45 42 44)"/><circle cx="27" cy="27" r="23" fill="$gri"/><circle cx="27" cy="27" r="16" fill="$cam"/><path d="M17 25a11 11 0 0 1 9-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ ayar:'<rect x="27" y="2" width="10" height="60" rx="4" fill="$gri" transform="rotate(0 32 32)"/><rect x="27" y="2" width="10" height="60" rx="4" fill="$gri" transform="rotate(45 32 32)"/><rect x="27" y="2" width="10" height="60" rx="4" fill="$gri" transform="rotate(90 32 32)"/><rect x="27" y="2" width="10" height="60" rx="4" fill="$gri" transform="rotate(135 32 32)"/><circle cx="32" cy="32" r="22" fill="$gri"/><circle cx="32" cy="32" r="11" fill="$sari"/><circle cx="32" cy="32" r="4.5" fill="#7a3c00"/>',
+ gunes:'<path d="M32 4c17 0 29 11 29 25 0 10-7 14-14 14h-6c-6 0-5 6-3 9s0 8-6 8C16 60 3 48 3 32S16 4 32 4Z" fill="$krem"/><circle cx="19" cy="22" r="5.5" fill="#ee3f7a"/><circle cx="34" cy="15" r="5.5" fill="#ffb02e"/><circle cx="48" cy="24" r="5.5" fill="#22a877"/><circle cx="14" cy="37" r="5.5" fill="#4a55e0"/><circle cx="24" cy="48" r="4.5" fill="#8b4dff"/>',
+ durum:'<circle cx="32" cy="32" r="28" fill="$mercan"/><path d="M19 24h26m-8-7 8 7-8 7M45 41H19m8-7-8 7 8 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ sunucu:'<rect x="5" y="5" width="54" height="16" rx="5" fill="#4a5a80"/><circle cx="14" cy="13" r="3" fill="#6ff0b0"/><circle cx="23" cy="13" r="3" fill="#ffd166"/><rect x="34" y="11.5" width="19" height="3" rx="1.5" fill="#ffffff55"/><rect x="5" y="24" width="54" height="16" rx="5" fill="#4a5a80"/><circle cx="14" cy="32" r="3" fill="#6ff0b0"/><circle cx="23" cy="32" r="3" fill="#ffd166"/><rect x="34" y="30.5" width="19" height="3" rx="1.5" fill="#ffffff55"/><rect x="5" y="43" width="54" height="16" rx="5" fill="#4a5a80"/><circle cx="14" cy="51" r="3" fill="#6ff0b0"/><circle cx="23" cy="51" r="3" fill="#ffd166"/><rect x="34" y="49.5" width="19" height="3" rx="1.5" fill="#ffffff55"/>',
+ gorus:'<path d="M8 8h40a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H30L14 60V48H8a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z" fill="$mercan"/><path d="M17 22h26M17 33h16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ yildiz:'<path d="M32 3l8.500 18 19.500 2.500-14.500 13.500 4 19.500L32 47l-17.500 9.500 4-19.500L4 23.500 23.500 21Z" fill="$sari"/>',
+ suz:'<path d="M6 8h52L39 33v22l-14-8V33Z" fill="$cam"/><path d="M15 15h34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ etiket:'<path d="M6 10a4 4 0 0 1 4-4h21a6 6 0 0 1 4 2l22 22a5 5 0 0 1 0 7L37 57a5 5 0 0 1-7 0L8 35a6 6 0 0 1-2-4Z" fill="$sari"/><circle cx="20" cy="20" r="6" fill="#fff"/><path d="M30 39l11-11M37 46l8-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ kareler:'<rect x="9" y="5" width="46" height="54" rx="7" fill="$mor"/><rect x="14" y="49" width="41" height="7" rx="2" fill="#dfe6f5"/><rect x="23" y="13" width="26" height="20" rx="4" fill="#fff"/><path d="M29 20h14M29 26h9" fill="none" stroke="#5a45d8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 45h8v17l-4-4-4 4Z" fill="#ff6b7f"/>',
+ getir:'<rect x="6" y="26" width="52" height="33" rx="6" fill="$sari"/><rect x="3" y="17" width="58" height="13" rx="4" fill="#f2b56a"/><rect x="25" y="17" width="14" height="16" rx="2" fill="#fff"/><path d="M32 3l11 12h-7v9h-8v-9h-7Z" fill="$mavi"/><rect x="13" y="47" width="16" height="4" rx="2" fill="#ffffff90"/>',
+ ver:'<rect x="9" y="4" width="40" height="54" rx="7" fill="$mavi"/><path d="M19 18h20M19 28h20M19 38h10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="46" r="15" fill="$yesil"/><path d="M45 53V40m-6 6 6-6 6 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ kisi:'<circle cx="32" cy="32" r="28" fill="$mavi"/><circle cx="32" cy="25" r="10.5" fill="$krem"/><path d="M12 51.500C14 41 23 38 32 38s18 3 20 13.500A28 28 0 0 1 12 51.500Z" fill="#fff"/><path d="M21.500 24a10.500 10.500 0 0 1 21 0c-5 0-7-2-9-5-2 4-6 5-12 5Z" fill="#5a3420"/>',
+ kilit:'<path d="M32 3 56 12v17c0 16-12 27-24 32C20 56 8 45 8 29V12Z" fill="$yesil"/><path d="M32 3v58C20 56 8 45 8 29V12Z" fill="#ffffff26"/><rect x="22" y="28" width="20" height="17" rx="4" fill="#fff"/><path d="M26 28v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ kalem:'<path d="M42 6a6 6 0 0 1 8.500 0l7.500 7.500a6 6 0 0 1 0 8.500L27 53 7 58l5-20Z" fill="$sari"/><path d="M12 38 27 53 7 58Z" fill="#ffe5c4"/><path d="M7 58l2-8 6 6Z" fill="#4a5266"/><path d="M36 16l13 13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ info:'<rect x="5" y="5" width="54" height="54" rx="16" fill="$mavi"/><circle cx="32" cy="19" r="4.5" fill="#fff"/><rect x="27.5" y="27" width="9" height="22" rx="4" fill="#fff"/>',
+ arti:'<circle cx="32" cy="32" r="28" fill="$yesil"/><path d="M32 19v26M19 32h26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+ cop:'<path d="M13 20h38l-3 35a6 6 0 0 1-6 5H22a6 6 0 0 1-6-5Z" fill="$mercan"/><rect x="7" y="11" width="50" height="9" rx="4" fill="#c2cbe0"/><rect x="24" y="4" width="16" height="9" rx="3" fill="#8d97ab"/><path d="M25 30v20M39 30v20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ yenile:'<circle cx="32" cy="32" r="28" fill="$cam"/><path d="M46 32a14 14 0 1 1-4.500-10.300M46 14v9h-9" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ grafik:'<rect x="6" y="34" width="14" height="24" rx="4" fill="$mavi"/><rect x="25" y="20" width="14" height="38" rx="4" fill="$mercan"/><rect x="44" y="6" width="14" height="52" rx="4" fill="$yesil"/>',
+ paylas:'<circle cx="32" cy="32" r="28" fill="$mor"/><path d="M32 40V18m-9 8 9-9 9 9M20 36v10h24V36" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ kopya:'<rect x="6" y="6" width="38" height="44" rx="8" fill="$gri"/><rect x="20" y="16" width="38" height="44" rx="8" fill="$mavi"/><path d="M30 30h18M30 40h12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ tasi:'<circle cx="32" cy="32" r="28" fill="$sari"/><path d="M18 32h28m-11-11 11 11-11 11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+let gecisNo=0;
+function ikon(d,renkli){
+ const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.setAttribute('aria-hidden','true');
+ const ad=renkli&&Object.keys(RENKLI).find(k=>I[k]===d);
+ if(ad){const n='g'+(++gecisNo),sekil=RENKLI[ad],renk=[...new Set(sekil.match(/\$[a-z]+/g))].map(x=>x.slice(1));
+  s.setAttribute('viewBox','0 0 64 64');s.setAttribute('class','r');
+  s.innerHTML=renk.map(r=>{const [a,b]=GECIS[r].split(' ');return `<linearGradient id="${n}${r}" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#${a}"/><stop offset="1" stop-color="#${b}"/></linearGradient>`;}).join('')+sekil.replace(/\$([a-z]+)/g,`url(#${n}$1)`);
+  return s;}
+ const p=document.createElementNS(ns,'path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',d);s.append(p);return s;
 }
-const I={durum:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',asagi:'M6 9l6 6 6-6',sag:'M9 6l6 6-6 6',nokta:'M5 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M19 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2',tasi:'M5 12h14m-6-6 6 6-6 6',tik:'m5 12 4 4L19 6',gunes:'M12 2v2m0 16v2M2 12h2m16 0h2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',kilit:'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',kisi:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-7 8-7s8 3 8 7',info:'M12 11v6m0-10h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',geri:'M19 12H5m6 6-6-6 6-6',ev:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',liste:'M5 4h14v16H5zM9 9h6M9 13h6',kamera:'M4 8h4l1.5-3h5L16 8h4v11H4zM12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4',ara:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5',ayar:'M4 7h16M4 17h16M8 4v6m8 4v6',arti:'M12 5v14M5 12h14',eksi:'M5 12h14',kapat:'m6 6 12 12M6 18 18 6',
+const I={sunucu:'M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01',gorus:'M4 5h16v11H9l-5 4z',durum:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',asagi:'M6 9l6 6 6-6',sag:'M9 6l6 6-6 6',nokta:'M5 12h.01M12 12h.01m7 0h.01',tasi:'M5 12h14m-6-6 6 6-6 6',tik:'m5 12 4 4L19 6',gunes:'M12 2v2m0 16v2M2 12h2m16 0h2M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',kilit:'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',kisi:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-7 8-7s8 3 8 7',info:'M12 11v6m0-10h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',geri:'M19 12H5m6 6-6-6 6-6',ev:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',liste:'M5 3h14v18H5zM8 7h8m-8 4h8m-8 4h5',kamera:'M4 8h4l1.5-3h5L16 8h4v11H4zM12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4',ara:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5',ayar:'M4 7h16M4 17h16M8 4v6m8 4v6',arti:'M12 5v14M5 12h14',eksi:'M5 12h14',kapat:'m6 6 12 12M6 18 18 6',
  grafik:'M3 3v18h18M7 16l4-6 4 3 5-8',dort:'M12 1c.35 7.300 3.700 10.650 11 11-7.300.35-10.650 3.700-11 11-.35-7.300-3.700-10.650-11-11 7.300-.35 10.650-3.700 11-11z',yildiz:'M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z',paylas:'M12 15V4M8 7.500L12 4l4 3.500M7 11H5v9h14v-9h-2',
  suz:'M4 6h16M7 12h10M10 18h4',ver:'M12 15V3m-5 5 5-5 5 5M4 17v4h16v-4',etiket:'M4 4h8l8 8-8 8-8-8zM8 8h.01',yenile:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',satirlar:'M4 6h16M4 12h16M4 18h16',telefon:'M7 3h10v18H7zM11 18h2',ekran:'M3 4h18v12H3zM8 21h8m-4-5v5',cevir:'M4 8h3l1.5-3h7L17 8h3v11H4zM9 12.5a3.2 3.2 0 0 1 5.6-1M15 14.500a3.2 3.2 0 0 1-5.600 1M14.800 9.500v2.200h-2.200M9.200 17.500v-2.200h2.200',kareler:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',getir:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',foto:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5',kalem:'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4',kopya:'M9 9h11v11H9zM15 9V4H4v11h5',cop:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'};
 const para=v=>v==null?'—':v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
@@ -104,7 +140,7 @@ function tabaka(ad,kur,capa){
  if(b){const yer=(k,v)=>d.style.setProperty(k,Math.max(12,v)+'px');yer('--x',Math.min(b.left,innerWidth-356));yer('--y',12);yer('--y',Math.min(b.bottom+8,$('menu').getBoundingClientRect().top-d.offsetHeight-8));}
 }
 // Menü satırı: önce pencere kapanır, sonra iş yapılır
-const secenek=(kapat,i,y,alt,is,c='')=>h('button.secenek'+c,{onclick:dene(async()=>{kapat();await is();})},ikon(i),h('span',{},y,alt&&h('small',{},alt)));
+const secenek=(kapat,i,y,alt,is,c='')=>h('button.secenek'+c,{onclick:dene(async()=>{kapat();await is();})},ikon(i,1),h('span',{},y,alt&&h('small',{},alt)));
 const ayrac=()=>h('div.ayrac');
 const simge=(i,y,is,c='',oz={})=>h('button.simge'+c,{'aria-label':y,title:y,onclick:is,...oz},ikon(i));
 // Yan yana seçenekler. o: [değer, yazı, simge?]
@@ -1082,7 +1118,7 @@ function sayfaAna(){
  anaDoldur=()=>{if(duzen)duzen.birak();
  const g=gorunenler(),a=acikSuzgecler();suzulen.hidden=!a.length;suzulen.replaceChildren(...suzulenler(a));suzSay(a.length);toplamYaz();
  const r=renkSutunu();if(g.length)kutu.replaceChildren(satirBaslik(sutunlar()),...g.map(u=>urunSatir(u,r)));
- else kutu.replaceChildren(l.urunler.length?h('div.bos',{},ikon(I.suz),h('b',{},'Uyan ürün yok'),h('button',{onclick:()=>{ara='';suzgec=bosSuzgec();ciz();}},a.length?'Süzgeci temizle':'Aramayı temizle')):h('div.bos',{},ikon(I.liste),h('b',{},l.istek?'İstek listen boş':l.teklif?'Bu teklif boş':'Bu liste boş'),h('p',{},l.istek?'Almak istediğin ürünü ekle, hedef fiyatını yaz. BL fiyatı hedefe inince burada öne çıkar.':'Fotoğrafla tara, katalogdan seç ya da hazır listeni getir.'),h('button.ana',{onclick:eklemeAc},ikon(I.arti),'Ürün ekle')));
+ else kutu.replaceChildren(l.urunler.length?h('div.bos',{},ikon(I.suz,1),h('b',{},'Uyan ürün yok'),h('button',{onclick:()=>{ara='';suzgec=bosSuzgec();ciz();}},a.length?'Süzgeci temizle':'Aramayı temizle')):h('div.bos',{},ikon(I.liste,1),h('b',{},l.istek?'İstek listen boş':l.teklif?'Bu teklif boş':'Bu liste boş'),h('p',{},l.istek?'Almak istediğin ürünü ekle, hedef fiyatını yaz. BL fiyatı hedefe inince burada öne çıkar.':'Fotoğrafla tara, katalogdan seç ya da hazır listeni getir.'),h('button.ana',{onclick:eklemeAc},ikon(I.arti),'Ürün ekle')));
  };
  // Ayrıntı paneli yalnızca ürün seçilince açılır
  const u=genis.matches&&secili&&l.urunler.find(x=>x.id===secili);
@@ -1450,9 +1486,9 @@ function sayfaKatalog(){
  if(katalog!==k||sayfa!=='katalog')return;katSayi();
  const s=katSuzgecleri(k);suzulen.hidden=!s.length&&!k.ayir;suzulen.replaceChildren(...suzulenler([...(k.ayir?[['Parçalarına ayrılacak '+(k.tur==='M'?'figürü':'seti')+' seç',()=>{k.ayir=false;ciz();}]]:[]),...s.map(([y,o])=>[y,()=>katalogSifirla({...o,hepsi:true})])]));suzSay(s.length);
  const sayi=k.toplam?.toLocaleString('tr-TR'),b=kodDugme(k),aranan=k.metin.trim();
- if(k.not){sonuclar.replaceChildren(h('div.bos',{role:'status'},ikon(I.ara),h('p',{},k.not),h('button',{onclick:()=>katalogAra()},'Yeniden dene')));n=0;ilk=null;return;}
+ if(k.not){sonuclar.replaceChildren(h('div.bos',{role:'status'},ikon(I.ara,1),h('p',{},k.not),h('button',{onclick:()=>katalogAra()},'Yeniden dene')));n=0;ilk=null;return;}
  if(k.bekle&&!k.urunler.length){sonuclar.replaceChildren(h('div.urunler',{role:'status','aria-label':'Aranıyor'},Array.from({length:6},()=>h('div.iskelet'))));return;}
- if(k.toplam===0&&!k.surer){sonuclar.replaceChildren(h('div.bos',{},ikon(I.ara),h('b',{},aranan?'“'+aranan+'” bulunamadı':'Uyan ürün yok'),h('p',{},b?'Yazımı ve türü kontrol et. Kod doğruysa doğrudan fiyat sorabilirsin.':'Yazımı, türü ve süzgeci kontrol et.'),b,s.length>0&&h('button',{onclick:()=>katalogSifirla({...temizSuzgec,hepsi:true})},'Süzgeci temizle')));n=0;ilk=null;return;}
+ if(k.toplam===0&&!k.surer){sonuclar.replaceChildren(h('div.bos',{},ikon(I.ara,1),h('b',{},aranan?'“'+aranan+'” bulunamadı':'Uyan ürün yok'),h('p',{},b?'Yazımı ve türü kontrol et. Kod doğruysa doğrudan fiyat sorabilirsin.':'Yazımı, türü ve süzgeci kontrol et.'),b,s.length>0&&h('button',{onclick:()=>katalogSifirla({...temizSuzgec,hepsi:true})},'Süzgeci temizle')));n=0;ilk=null;return;}
  if(k.toplam==null)return;
  sonKur();clearTimeout(sonBekle);if(aranan&&k.toplam&&!k.surer)sonBekle=setTimeout(()=>{if(katalog===k&&k.metin.trim()===aranan)sonAra(aranan);},1500);
  not.textContent=aranan?sayi+' sonuç':(k.kategori?k.kategori+', ':'')+sayi+' '+katalogAdi(k.tur);ustnot.replaceChildren(not,h('button',{onclick:cek},ikon(I.etiket),'Fiyatları göster'),simge(...(izgaraMi()?[I.satirlar,'Liste görünümüne geç']:[I.kareler,'Kutu görünümüne geç']),()=>{localStorage.setItem('katalogGorunum',izgaraMi()?'liste':'kutu');ciz();document.querySelector('.ustnot .katgor')?.focus({preventScroll:true});},'.katgor'));alt.replaceChildren(...(b?[b]:[]));
@@ -1594,21 +1630,21 @@ async function listeKopyala(l){
  veri.listeler.push({id:crypto.randomUUID(),ad:(l.ad+' kopya').slice(0,60),...(l.durum!=null?{durum:l.durum}:{}),urunler:structuredClone(l.urunler).map(u=>({...u,id:crypto.randomUUID()}))});await yazVeri();ciz();
 }
 const istekKisa=()=>{const l=istekler()[0],n=l&&firsatSay(l);return n?n+' ürün hedefin altında':l?.urunler.length?l.urunler.length+' ürün':'Almak istediklerin';};
-const sayfaOzet=()=>({ust:h('div.bas2.ayarbas',{},simge(I.geri,'Listelere dön',()=>git('listeler'),'.geri'),h('h1',{},'Özet')),ic:[O.sayfaOzet({...arac,lira,V,api:V.blMi(veri.ayar),urunler:()=>listeler().flatMap(l=>l.urunler),listeler:()=>listeler().map(l=>({ad:l.ad,deger:toplamlar(l).bl})),toplam:()=>toplamlar({urunler:listeler().flatMap(l=>l.urunler)})})]});
+const sayfaOzet=()=>({ust:h('div.bas2.ayarbas',{},simge(I.geri,'Listelere dön',()=>git('listeler'),'.geri'),ikon(I.grafik,1),h('h1',{},'Özet')),ic:[O.sayfaOzet({...arac,lira,V,api:V.blMi(veri.ayar),urunler:()=>listeler().flatMap(l=>l.urunler),listeler:()=>listeler().map(l=>({ad:l.ad,deger:toplamlar(l).bl})),toplam:()=>toplamlar({urunler:listeler().flatMap(l=>l.urunler)})})]});
 function sayfaListeler(){
  const kart=l=>{
  const t=toplamlar(l),tarih=sonKontrol(l),capa='#l'+l.id+' .simge';
  const isler=()=>tabaka(l.ad,kapat=>[secenek(kapat,I.kalem,'Adını değiştir','',()=>adDegistir(l)),secenek(kapat,I.kopya,'Kopyala','',()=>listeKopyala(l)),secenek(kapat,I.yenile,'BL fiyatlarını yenile',tarih?'Son kontrol '+kisaTarih(tarih):'',()=>tazele(true,[l])),secenek(kapat,I.ver,'Dışa aktar','Excel ya da BSX',()=>disaAktar(l)),ayrac(),secenek(kapat,I.cop,'Listeyi sil','',()=>listeSil(l),'.tehlike')],capa);
  const resim=(t.acik.length?t.acik:l.urunler).slice(0,4),tutar=(l.istek?[['Hedef',t.hedef]]:l.teklif?[['Gelen teklif',t.gelen],['Benim teklifim',t.benim]]:[['Alış',t.alis],['Satış',t.satis],['Kâr',t.karli?t.kar:0],['Satılan',t.gelir]]).filter(x=>x[1]);
  return h('div.listekart'+(l===liste()?'.secili':''),{id:'l'+l.id,onclick:e=>{if(!e.target.closest('.simge'))dene(()=>listeAc(l))();}},
- h('div.resimler',{},resim.map(u=>foto(u)),!resim.length&&h('span.foto.resimsiz.bosliste',{},ikon(I.liste))),
+ h('div.resimler',{},resim.map(u=>foto(u)),!resim.length&&h('span.foto.resimsiz.bosliste',{},ikon(I.liste,1))),
  h('div.ozet',{},h('b.tutar',{title:'BL toplamı'},lira(t.bl)),h('button.ad',{title:l.ad,'aria-current':l===liste()?'true':null},adYaz(l)),h('small',{},t.adet?t.adet+' ürün'+(l.istek?firsatYazi(l):tarih?' · fiyatlar '+new Date(tarih).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''):l.urunler.length?'Hepsi satıldı':'Boş liste')),
  simge(I.nokta,tamAd(l)+': diğer işler',l.teklif?()=>teklifIsler(l,capa):l.istek?()=>istekIsler(l,capa):isler),
  tutar.length>0&&h('dl',{},tutar.map(([y,v])=>h('div',{},h('dt',{},y),h('dd',{},lira(v))))));
  };
  const isler=()=>tabaka('Bütün listeler',kapat=>[yedekSatir(kapat),secenek(kapat,I.yenile,'Bütün fiyatları yenile','',()=>tazele(true,listeler())),secenek(kapat,I.ver,'Dışa aktar','Excel ya da BSX',()=>disaAktar()),ayrac(),...getirYollari().map(x=>secenek(kapat,...x)),secenek(kapat,I.getir,'Örnek Excel indir','Doldurup geri alırsın',ornekIndir)],'#ust .diger');
- return {ust:h('div.bas2',{},h('h1',{},'Listeler'),yazili(simge(I.arti,'Yeni liste',yeniAc(),'.ana'),'Yeni liste'),yazili(digerDugme(isler),'Menü')),
- ic:[h('div.listeduzen',{},h('div.kisayol',{},h('button.secenek',{onclick:()=>git('ozet')},ikon(I.grafik),h('span',{},'Özet',h('small',{},'Satış ve kâr')),ikon(I.sag)),h('button.secenek',{onclick:dene(istekAc)},ikon(I.yildiz),h('span',{},'İstek listem',h('small'+(istekler().some(firsatSay)?'.firsatyazi':''),{},istekKisa())),ikon(I.sag))),h('div.listeler',{'data-kay':'listeler'},listeler().map(kart)),h('div.teklifler',{'data-kay':'teklifler'},h('div.tekbas',{},h('h2',{},'Teklifler'),h('button',{onclick:yeniAc(true)},ikon(I.arti),'Yeni teklif')),h('div.listeler',{},teklifler().map(kart))))]};
+ return {ust:h('div.bas2',{},ikon(I.liste,1),h('h1',{},'Listeler'),yazili(simge(I.arti,'Yeni liste',yeniAc(),'.ana'),'Yeni liste'),yazili(digerDugme(isler),'Menü')),
+ ic:[h('div.listeduzen',{},h('div.kisayol',{},h('button.secenek',{onclick:()=>git('ozet')},ikon(I.grafik,1),h('span',{},'Özet',h('small',{},'Satış ve kâr')),ikon(I.sag)),h('button.secenek',{onclick:dene(istekAc)},ikon(I.yildiz,1),h('span',{},'İstek listem',h('small'+(istekler().some(firsatSay)?'.firsatyazi':''),{},istekKisa())),ikon(I.sag))),h('div.listeler',{'data-kay':'listeler'},listeler().map(kart)),h('div.teklifler',{'data-kay':'teklifler'},h('div.tekbas',{},h('h2',{},'Teklifler'),h('button',{onclick:yeniAc(true)},ikon(I.arti),'Yeni teklif')),h('div.listeler',{},teklifler().map(kart))))]};
 }
 
 // ---- Ayarlar (ekran ayarlar.js'te; burada yalnız verilen parçalar)
@@ -1679,7 +1715,7 @@ const G=icerikKur({...arac,V,get sayfa(){return sayfa;},durdu:()=>durdu,kaydir:(
 // ---- Çatı
 const menu=[['ana','Ana sayfa',I.ev],['listeler','Listeler',I.liste],['tara','Tara',I.kamera],['katalog','Katalog',I.ara],['ayar','Ayarlar',I.ayar]];
 // Telefonun durum çubuğu üst çubukla aynı renkte
-const cubukRengi=()=>document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=getComputedStyle($('ust')).backgroundColor;});
+const cubukRengi=()=>document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=getComputedStyle(document.body).backgroundColor;});
 // Tema ve yazı ayarı <html> üstünde durur; açılışta titremesin diye localStorage'a da yazılır
 const gorunumAlan={tema:'tema',yaziTipi:'yazi',yaziBoyu:'boy'};
 function gorunumUygula(oku){for(const [k,d] of Object.entries(gorunumAlan)){const v=oku(k);if(v)document.documentElement.dataset[d]=v;}cubukRengi();}
@@ -1690,7 +1726,7 @@ function ciz(){
  const m=$('sayfa'),y=m.dataset.s===sayfa?m.scrollTop:0,kay=[...m.querySelectorAll('[data-kay]')].map(e=>[e.dataset.kay,e.scrollTop]);gorunumUygula(k=>{localStorage.setItem(k,veri.ayar[k]);return veri.ayar[k];});
  const p={ana:sayfaAna,listeler:sayfaListeler,ozet:sayfaOzet,katalog:sayfaKatalog,tara:sayfaTara,ayar:A.sayfa,gecen:G.sayfa}[sayfa]();
  $('ust').replaceChildren(...[serit(),p.ust,p.alt].filter(Boolean));
- const mn=$('menu');if(!mn.childElementCount)mn.append(...menu.map(([k,ad,d])=>h('button',{'data-k':k,onclick:()=>git(k)},ikon(d),ad)));
+ const mn=$('menu');if(!mn.childElementCount)mn.append(...menu.map(([k,ad,d])=>h('button',{'data-k':k,onclick:()=>git(k)},ikon(d,1),ad)));
  for(const b of mn.children)b.dataset.k===(sayfa==='ozet'?'listeler':sayfa==='gecen'?G.gelinen():sayfa)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  m.replaceChildren(...p.ic.filter(Boolean));m.dataset.s=sayfa;for(const [k,v] of kay){const e=m.querySelector('[data-kay="'+k+'"]');if(e)e.scrollTop=v;}p.sonra?.();m.scrollTop=y;if(sayfa!=='katalog'&&sayfa!=='gecen')m.onscroll=null;
 }
