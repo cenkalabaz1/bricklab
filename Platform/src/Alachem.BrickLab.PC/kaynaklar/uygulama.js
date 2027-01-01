@@ -276,7 +276,7 @@ function alan(etiket,i,{ipucu='',bak}={}){
 const yazarak=oz=>h('input',{autocapitalize:'none',spellcheck:false,maxLength:100,...oz}),parolaAlan=(etiket,tur,oz)=>alan(etiket,h('input',{type:'password',autocomplete:tur,maxLength:256,autocapitalize:'none',spellcheck:false}),oz);
 // Yeni parola ve tekrarı, altında gücü
 function yeniParolaAlan(kullanici,etiket='Parola'){
- const p=parolaAlan(etiket,'new-password',{ipucu:'En az 12 karakter. Birkaç kelimeyi yan yana yazabilirsin.',bak:v=>H.parolaHata(v,kullanici())}),q=parolaAlan(etiket+' tekrar','new-password',{bak:v=>v!==p.i.value?'Parolalar aynı değil':''}),y=h('small'),g=h('div.guc',{role:'status',hidden:true},h('span',{},h('i'),h('i'),h('i')),y);
+ const p=parolaAlan(etiket,'new-password',{ipucu:'En az 12 karakter. Birkaç kelimeyi yan yana yazabilirsin.',bak:v=>H.parolaHata(v,kullanici())}),q=parolaAlan(etiket==='Yeni şifre'?'Yeni şifre (tekrar)':etiket+' tekrar','new-password',{bak:v=>v!==p.i.value?'Parolalar aynı değil':''}),y=h('small'),g=h('div.guc',{role:'status',hidden:true},h('span',{},h('i'),h('i'),h('i')),y);
  p.i.addEventListener('input',()=>{const n=H.parolaGucu(p.i.value,kullanici());g.hidden=!p.i.value;g.dataset.n=n;y.textContent=n?['','Zayıf','İyi','Güçlü'][n]:H.parolaHata(p.i.value,kullanici());});p.append(g);
  return [p,q];
 }
@@ -289,7 +289,7 @@ function girisKart(kip,baslik,alt,icerik,dugme,is,...ek){
  document.body.dataset.giris=kip;$('ust').replaceChildren();$('menu').replaceChildren();
  const b=h('button.ana',{type:'submit'},dugme);
  const f=h('form.giris',{noValidate:true,onsubmit:async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Bekle…';try{await is();}catch(x){hata(x.message||'Olmadı, yeniden dene');}b.disabled=false;b.textContent=dugme;f.querySelector('[aria-invalid=true]')?.focus();}},marka(),
- h('div.bolum.giristur',{role:'group','aria-label':'Giriş ya da kayıt'},[['giris','Giriş yap'],['kayit','Kayıt ol']].map(([k,y])=>h('button',{type:'button','aria-pressed':String(k===kip),onclick:()=>k!==kip&&girisEkrani.ac(k)},y))),
+ ['unuttum','kod'].includes(kip)?h('button.girisgeri',{type:'button',onclick:()=>girisEkrani.ac(kip==='kod'?'unuttum':'giris')},ikon(I.geri),'Geri'):h('div.bolum.giristur',{role:'group','aria-label':'Giriş ya da kayıt'},[['giris','Giriş yap'],['kayit','Kayıt ol']].map(([k,y])=>h('button',{type:'button','aria-pressed':String(k===kip),onclick:()=>k!==kip&&girisEkrani.ac(k)},y))),
  h('h1',{},baslik),alt&&h('p',{},alt),icerik,b,...ek,h('p.yasalbag',{},METINLER.slice(0,4).map(m=>yasalBag(m.id,m.ad))),surumSatir());
  $('sayfa').replaceChildren(h('div.giriskap',{},T.giris(marka()),f,dilDugme()));$('sayfa').dataset.s='giris';$('sayfa').scrollTop=0;
  if(matchMedia('(pointer:fine)').matches)f.querySelector('input')?.focus();
@@ -301,13 +301,30 @@ const girisEkrani=mesaj=>new Promise(ok=>{
  let ad='';const eskiNot=f=>eskiVar().then(v=>{if(v)f.querySelector('h1').after(h('p.eskinot',{},'Bu cihazdaki eski listelerin duruyor. Girişten sonra hesabına alabilirsin.'));});
  const bitir=async ek=>{const d=await H.durum();if(!d.me)throw new Error('Oturum açılamadı. Çerezlere izin ver, sonra yeniden dene.');sessionStorage.setItem('oturum','1');ok({me:d.me,...ek});};
  const ekran={
- giris(){
+ giris(tamam){
  const k=alan('Kullanıcı adı ya da e-posta',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'next',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),p=parolaAlan('Parola','current-password',{bak:v=>v?'':'Parolanı yaz'}),o=h('input',{type:'checkbox',checked:localStorage.getItem('hatirla')!=='0'});p.i.name='password';
- eskiNot(girisKart('giris','Giriş yap',mesaj||'Listelerine kaldığın yerden devam et.',[k,p,h('label.onay',{},o,'Bu cihazda oturumum açık kalsın')],'Giriş yap',async()=>{
+ eskiNot(girisKart('giris','Giriş yap',tamam?h('span.tamamnot',{role:'status'},tamam):mesaj||'Listelerine kaldığın yerden devam et.',[k,p,h('label.onay',{},o,'Bu cihazda oturumum açık kalsın')],'Giriş yap',async()=>{
  ad=H.kullaniciTemiz(k.i.value);if(!k.bak()|!p.bak())return;
  try{await H.giris(ad,p.i.value,o.checked);}catch(e){if(e.kod===401||e.kod===400||e.kod===403){p.i.value='';p.hata(e.message);return;}throw e;}
  localStorage.setItem('hatirla',o.checked?'1':'0');await bitir();},
- h('details',{},h('summary',{},'Parolamı unuttum'),h('p',{},'Parolan sunucuda okunur hâlde durmaz, sana gösterilemez. ALACHEM yöneticisi yeni parola verebilir; listelerin silinmez.'))));
+ h('button.bag.unuttum',{type:'button',onclick:()=>girisEkrani.ac('unuttum')},'Şifremi unuttum')));
+ },
+ // Şifremi unuttum: e-posta yok. 1) istek yöneticiye gider 2) verdiği kodla yeni şifre konur
+ unuttum(){
+ const k=alan('Kullanıcı adı',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'send',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),n=h('p.tamamnot',{role:'status',hidden:true});
+ girisKart('unuttum','Şifremi unuttum','Kullanıcı adını yaz. İsteğin yöneticiye gider, o da sana bir kod verir. Listelerin silinmez.',[k],'İstek gönder',async()=>{
+ ad=H.kullaniciTemiz(k.i.value);n.hidden=true;if(!k.bak())return;
+ await H.sifreIste(ad);
+ n.textContent='İsteğin yöneticiye gitti. Sana 8 haneli bir kod verecek.';n.hidden=false;},n,h('button',{type:'button',onclick:()=>girisEkrani.ac('kod')},'Kodum var'));
+ },
+ kod(){
+ const k=alan('Kullanıcı adı',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'next',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),
+ o=alan('Kod',h('input.kodalan',{name:'code',autocomplete:'one-time-code',autocapitalize:'characters',spellcheck:false,maxLength:20,enterKeyHint:'next',placeholder:'XXXX-XXXX'}),{bak:H.kodHata}),[p,q]=yeniParolaAlan(()=>H.kullaniciTemiz(k.i.value),'Yeni şifre');
+ girisKart('kod','Yeni şifreni koy','Yöneticinin verdiği kodu yaz. Kod 30 dakika geçerlidir ve bir kez kullanılır.',[k,o,p,q],'Şifreyi değiştir',async()=>{
+ ad=H.kullaniciTemiz(k.i.value);if([k,o,p,q].map(x=>x.bak()).includes(false))return;
+ try{await H.sifreYenile(ad,H.kodTemiz(o.i.value),p.i.value);}catch(e){if(e.kod!==400)throw e;(/^Parola /.test(e.message)?p:o).hata(e.message);return;}
+ ekran.giris('Şifren değişti. Yeni şifrenle gir.');});
+ if(ad&&matchMedia('(pointer:fine)').matches)o.i.focus();
  },
  kayit(){
  const n=alan('Ad soyad',h('input',{name:'name',autocomplete:'name',maxLength:100,enterKeyHint:'next',autocapitalize:'words'}),{bak:v=>v.trim()?'':'Adını yaz'}),
@@ -319,7 +336,7 @@ const girisEkrani=mesaj=>new Promise(ok=>{
  br=izin('','İsteğe bağlı: Taradığım fotoğrafların yurt dışındaki Brickognize\'a gönderilmesine açık rıza veriyorum. ',yasalBag('aktarim','Ayrıntı'));
  eskiNot(girisKart('kayit','Hesabını oluştur','Listelerin hesabında durur, başka hesap göremez.',[h('div.ikili',{},n,k),m,h('div.ikili',{},p,q),h('div.izinler',{},kv,ko,br)],'Kayıt ol',async()=>{
  ad=H.kullaniciTemiz(k.i.value);const tamam=[n,k,m,p,q,kv,ko].map(x=>x.bak());if(tamam.includes(false)){const eksik=[kv,ko].find(x=>!x.i.checked);if(eksik&&tamam.slice(0,5).every(Boolean))hata(eksik.yazi());(!kv.i.checked&&tamam.slice(0,5).every(Boolean)?kv.i:!ko.i.checked&&tamam.slice(0,6).every(Boolean)?ko.i:null)?.focus();return;}
- try{await H.kayit({name:n.i.value.trim(),username:ad,email:m.i.value.trim(),password:p.i.value,consent:YASAL_SURUM});}
+ try{await H.kayit({name:n.i.value.trim(),username:ad,email:m.i.value.trim(),password:p.i.value,consent:H.onaySurum(YASAL_SURUM,(await H.durum()).legal)});}
  catch(e){const y=e.message,x=/kullanıcı adı/i.test(y)&&!/parola/i.test(y)?k:/parola/i.test(y)?p:/e-posta/i.test(y)?m:/ad soyad/i.test(y)?n:null;if(!x)throw e;x.hata(y);return;}
  await bitir({ilk:{izin:br.i.checked}});}));
  }};

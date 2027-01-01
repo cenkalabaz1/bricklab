@@ -9,6 +9,14 @@ export const giris=(kullanici,parola,hatirla)=>yaz('hesap/giris',{username:kulla
 export const kayit=g=>yaz('hesap/kayit',g);
 export const cikis=()=>yaz('hesap/cikis');
 export const parolaDegis=(eski,yeni)=>yaz('hesap/parola',{current:eski,new:yeni});
+// Şifremi unuttum: istek yöneticiye gider, verdiği kodla yeni şifre konur. Eski sunucu bu uçları bilmez, oturum ister ya da bulamaz
+const sifre=async(yol,g)=>{try{await yaz('sifre/'+yol,g);}catch(e){if([401,404,405].includes(e.kod))e.message='Sunucunun güncellenmesi gerekiyor.';throw e;}};
+export const sifreIste=kullanici=>sifre('unuttum',{username:kullanici});
+export const sifreYenile=(kullanici,kod,yeni)=>sifre('yenile',{username:kullanici,code:kod,password:yeni});
+export const kodTemiz=t=>String(t).toUpperCase().replace(/[\s-]/g,'');
+export const kodHata=t=>!kodTemiz(t)?'Kodu yaz':/^[2-9A-HJ-NP-Z]{8}$/.test(kodTemiz(t))?'':'Kod 8 harf ve rakamdan oluşur, örnek: ABCD-2345';
+// Kayıtta onaylanan metnin sürümü. Sunucu daha eskiyse onun istediği sürüm gider, yoksa kayıt kapanırdı
+export const onaySurum=(bu,sunucu)=>sunucu&&sunucu<bu?sunucu:bu;
 export const profil=()=>tamam('hesap/profil');
 // Sunucu gönderilmeyen alanı boşaltır: önce okunur, yalnız ad ve e-posta değişir
 export async function profilYaz(ad,eposta){const p=await profil(),n=x=>typeof x==='string'?JSON.parse(x):x||{};
