@@ -1,9 +1,9 @@
-BrickLab PC programı 1.0.8 (sunucu 1.0.6 ve sonrası ile çalışır)
+BrickLab PC programı 1.0.9 (sunucu 1.0.6 ve sonrası ile çalışır)
 
 Sunucu adresin olmalı.
 
 KURULUM (Windows 10 ya da 11, 64 bit)
-1. BrickLab-Kur-1.0.8.exe dosyasını aç, kur. 1.0.x kuruluysa üstüne kur; adresin durur.
+1. BrickLab-Kur-1.0.9.exe dosyasını aç, kur. 1.0.x kuruluysa üstüne kur; adresin durur.
 2. İlk açılışta sunucunun adresini yaz. Adres https://ad.ağ.ts.net biçimindeyse bu bilgisayarda Tailscale açık olmalı.
 3. Hesabınla gir ya da kayıt ol.
 
