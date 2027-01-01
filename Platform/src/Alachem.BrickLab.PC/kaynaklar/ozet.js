@@ -66,7 +66,12 @@ export function sayfaOzet(a){
   if(doldur.oldu)satis.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});doldur.oldu=true;
  };
  doldur();
- const t=a.toplam(),elde=h('section',{},h('h2',{},'Elindekiler'),kutular('',[['Değer',lira(t.bl)],['Ürün',t.adet.toLocaleString('tr-TR')],['Alış',t.alis?lira(t.alis):'—'],['Satış',t.satis?lira(t.satis):'—']]));
+ // Her listenin değeri ve en değerlisine göre çubuğu
+ function paylar(){
+  const l=a.listeler().filter(x=>x.deger>0).sort((x,y)=>y.deger-x.deger);if(l.length<2)return '';
+  return h('div.paylar',{},h('h3',{},'Listelere göre değer'),h('ul',{},l.map(x=>{const c=h('i',{'aria-hidden':'true'});c.style.width=Math.max(1,x.deger/l[0].deger*100)+'%';return h('li',{},h('span',{translate:'no'},x.ad),h('b',{},lira(x.deger)),h('div.paycubuk',{},c));})));
+ }
+ const t=a.toplam(),elde=h('section',{},h('h2',{},'Elindekiler'),kutular('',[['Değer',lira(t.bl)],['Ürün',t.adet.toLocaleString('tr-TR')],['Alış',t.alis?lira(t.alis):'—'],['Satış',t.satis?lira(t.satis):'—']]),paylar());
  const yaz=(...ic)=>degisim.replaceChildren(h('h2',{},'Fiyat değişimi'),...ic);
  const degisimYaz=(l,s)=>{
   const o=degisimOzeti(l,s);if(!o.adet)return yaz(h('p',{},'Henüz değişen fiyat yok. Fiyatlar başka bir gün yenilenince artan ve azalanlar burada görünür.'));

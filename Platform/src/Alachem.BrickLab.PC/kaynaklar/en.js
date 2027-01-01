@@ -491,6 +491,7 @@ export default [
 ["Bu dönemde satış yok. Ürün penceresindeki Satıldı ile işaretlenen ürünler burada toplanır.", "No sales in this period. Items marked Sold in the item window are totalled here."],
 ["En çok kazandıranlar", "Top earners"],
 ["Elindekiler", "In stock"],
+["Listelere göre değer", "Value by list"],
 ["Değişim", "Changes"],
 ["Henüz değişen fiyat yok. Fiyatlar başka bir gün yenilenince artan ve azalanlar burada görünür.", "No price has changed yet. Rises and falls appear here after prices refresh on another day."],
 ["Daha çok göster", "Show more"],

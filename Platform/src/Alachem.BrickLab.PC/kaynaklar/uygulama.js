@@ -1594,7 +1594,7 @@ async function listeKopyala(l){
  veri.listeler.push({id:crypto.randomUUID(),ad:(l.ad+' kopya').slice(0,60),...(l.durum!=null?{durum:l.durum}:{}),urunler:structuredClone(l.urunler).map(u=>({...u,id:crypto.randomUUID()}))});await yazVeri();ciz();
 }
 const istekKisa=()=>{const l=istekler()[0],n=l&&firsatSay(l);return n?n+' ürün hedefin altında':l?.urunler.length?l.urunler.length+' ürün':'Almak istediklerin';};
-const sayfaOzet=()=>({ust:h('div.bas2.ayarbas',{},simge(I.geri,'Listelere dön',()=>git('listeler'),'.geri'),h('h1',{},'Özet')),ic:[O.sayfaOzet({...arac,lira,V,api:V.blMi(veri.ayar),urunler:()=>listeler().flatMap(l=>l.urunler),toplam:()=>toplamlar({urunler:listeler().flatMap(l=>l.urunler)})})]});
+const sayfaOzet=()=>({ust:h('div.bas2.ayarbas',{},simge(I.geri,'Listelere dön',()=>git('listeler'),'.geri'),h('h1',{},'Özet')),ic:[O.sayfaOzet({...arac,lira,V,api:V.blMi(veri.ayar),urunler:()=>listeler().flatMap(l=>l.urunler),listeler:()=>listeler().map(l=>({ad:l.ad,deger:toplamlar(l).bl})),toplam:()=>toplamlar({urunler:listeler().flatMap(l=>l.urunler)})})]});
 function sayfaListeler(){
  const kart=l=>{
  const t=toplamlar(l),tarih=sonKontrol(l),capa='#l'+l.id+' .simge';
