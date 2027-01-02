@@ -1,6 +1,6 @@
 // Uygulama kabuğu çevrimdışı ve sunucu yanıtsızken açılsın. Yalnız aşağıdaki kabuk dosyaları saklanır; /api yanıtı, liste, hesap ve fotoğraf asla önbelleğe alınmaz.
 // Önbellek yalnız kurulumda, bir bütün olarak dolar: eski ve yeni dosya karışmaz. Bu yüzden her arayüz değişikliğinde AD ve esit.js'teki ARAYUZ birlikte artar.
-const AD='bricklab-1.1t',KABUK=['/','/stil.css','/uygulama.js','/veri.js','/hesap.js','/esit.js','/yasal.js','/kurulum.js','/tanitim.js','/ayarlar.js','/gorus.js','/hakkinda.js','/surumler.js','/yedek.js','/guncelle.js','/pcguncelle.js','/paylas.js','/ozet.js','/icerik.js','/dil.js','/en.js','/dosya.js','/motor.js','/manifest.webmanifest','/ikon-192.png'];
+const AD='bricklab-1.1u',KABUK=['/','/stil.css','/uygulama.js','/veri.js','/hesap.js','/esit.js','/yasal.js','/kurulum.js','/tanitim.js','/ayarlar.js','/gorus.js','/hakkinda.js','/surumler.js','/yedek.js','/guncelle.js','/pcguncelle.js','/paylas.js','/ozet.js','/icerik.js','/dil.js','/en.js','/dosya.js','/motor.js','/manifest.webmanifest','/ikon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(AD).then(c=>c.addAll(KABUK.map(y=>new Request(y,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==AD).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // Sayfası önbellekten açılan pencere öbür dosyalarını da oradan alır

@@ -111,7 +111,7 @@ sealed partial class Iletici : IAsyncDisposable
     }
     Task BaglantiHatasi(HttpContext c, string kod)
     {
-        _gunluk.Yaz("bağlantı " + kod); return Hata(c, 502, _bag.Durum(kod).Ileti, kod);
+        _gunluk.Yaz("bağlantı " + kod); _koptu = true; return Hata(c, 502, _bag.Durum(kod).Ileti, kod);
     }
 
     async Task Isle(HttpContext c)
@@ -153,6 +153,10 @@ sealed partial class Iletici : IAsyncDisposable
         await Ilet(c, new Uri(Adres.Yaz(_ayar.Hedef) + yol + sorgu));
     }
 
+    volatile bool _koptu;
+    /// <summary>Kopukluktan sonra sunucudan gelen ilk yanıt: yedek saatini beklemeden bir kez bakar.</summary>
+    void Geldi() { if (_koptu) { _koptu = false; _yedek?.Bagli(); } }
+
     async Task Durum(HttpContext c)
     {
         BagDurum d;
@@ -161,6 +165,7 @@ sealed partial class Iletici : IAsyncDisposable
         try { if (_son is null || Environment.TickCount64 - _sonZaman > 2000) { _son = await _bag.YoklaAsync(c.RequestAborted); _sonZaman = Environment.TickCount64; } d = _son; }
         catch (OperationCanceledException) { return; }
         finally { _yoklama.Release(); }
+        if (d.Kod is BagDurum.Bagli or BagDurum.SunucuEski) Geldi(); else _koptu = true;
         await Json(c, 200, new()
         {
             ["durum"] = d.Kod, ["ileti"] = d.Ileti, ["bagli"] = d.Kod is BagDurum.Bagli or BagDurum.SunucuEski,
@@ -187,7 +192,7 @@ sealed partial class Iletici : IAsyncDisposable
 
     async Task Ilet(HttpContext c, Uri adres)
     {
-        var q = c.Request; var y = c.Response; var sinir = _bag.Sinir;
+        var q = c.Request; var y = c.Response; var sinir = _bag.Sinir; byte[]? giris = null;
         // İstemci giderse, süre dolarsa ya da uygulama kapanırsa iki yan birlikte kapanır
         using var sure = CancellationTokenSource.CreateLinkedTokenSource(c.RequestAborted, _app.Lifetime.ApplicationStopping); sure.CancelAfter(sinir.Hareketsiz);
         try
@@ -203,7 +208,9 @@ sealed partial class Iletici : IAsyncDisposable
             if (Oturum(q) is { } oturum) m.Headers.TryAddWithoutValidation("Cookie", $"{UzakCerez}={oturum}; {Cerez}={oturum}");
             if (c.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true)
             {
-                m.Content = new StreamContent(new Gelen(q.Body, () => sure.CancelAfter(sinir.Hareketsiz)));
+                // Girişin gövdesi küçüktür; yedek kendiliğinden açılabilecekse parola bu iş bitene kadar bellekte kalır
+                if (adres.AbsolutePath == "/api/hesap/giris" && _yedek?.KendiAcilir == true && q.ContentLength is > 0 and <= 4096) { giris = new byte[(int)q.ContentLength]; await q.Body.ReadExactlyAsync(giris, sure.Token); }
+                m.Content = giris is not null ? new ByteArrayContent(giris) : new StreamContent(new Gelen(q.Body, () => sure.CancelAfter(sinir.Hareketsiz)));
                 if (q.ContentLength is { } boy) m.Content.Headers.ContentLength = boy;
                 if (q.ContentType is { } tur) m.Content.Headers.TryAddWithoutValidation("Content-Type", tur);
             }
@@ -213,12 +220,16 @@ sealed partial class Iletici : IAsyncDisposable
             // BrickLab hiç yönlendirmez ve sıkıştırma istenmedi: ikisi de başka bir sunucuya işaret eder
             if (kod is < 200 or >= 300 and < 400 || r.Content.Headers.ContentEncoding.Any(x => x != "identity") || r.Content.Headers.ContentLength > sinir.Yanit) { await BaglantiHatasi(c, BagDurum.SunucuDegil); return; }
 
-            y.StatusCode = kod;
+            Geldi(); y.StatusCode = kod;
             var b = r.Content.Headers;
             if (b.TryGetValues("Content-Type", out var ct)) y.ContentType = ct.First();
             if (b.TryGetValues("Content-Disposition", out var cd)) y.Headers.ContentDisposition = cd.First();
             if (r.Headers.TryGetValues("Cache-Control", out var cc)) y.Headers.CacheControl = string.Join(", ", cc);
-            if (r.Headers.TryGetValues("Set-Cookie", out var sc)) foreach (var x in sc) if (CerezCevir(x) is { } yeni) y.Headers.Append("Set-Cookie", yeni);
+            if (r.Headers.TryGetValues("Set-Cookie", out var sc)) foreach (var x in sc) if (CerezCevir(x) is { } yeni)
+            {
+                y.Headers.Append("Set-Cookie", yeni);
+                if (giris is not null && kod == 200 && SetCookieHeaderValue.Parse(yeni).Value.Value is { Length: > 0 } yeniOturum) _ = KendiAc(giris, yeniOturum);
+            }
             if (kod == 204) return;
             if (b.ContentLength is { } uz) y.ContentLength = uz;
             if (HttpMethods.IsHead(q.Method)) return;
@@ -243,7 +254,7 @@ sealed partial class Iletici : IAsyncDisposable
         catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException or BadHttpRequestException)
         {
             // Yarım yanıt tamammış gibi görünmesin
-            if (y.HasStarted) { _gunluk.Yaz("yanıt yarıda kaldı"); c.Abort(); return; }
+            if (y.HasStarted) { _gunluk.Yaz("yanıt yarıda kaldı"); _koptu = true; c.Abort(); return; }
             y.Headers.Remove("Set-Cookie"); y.Headers.ContentLength = null;
             if (Govde(e) is { } kotu) { await Hata(c, kotu.StatusCode, kotu.StatusCode == 413 ? "Gönderilen veri çok büyük." : "İstek okunamadı."); return; }
             await BaglantiHatasi(c, _bag.Neden(e));

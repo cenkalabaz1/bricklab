@@ -276,7 +276,7 @@ function alan(etiket,i,{ipucu='',bak}={}){
 const yazarak=oz=>h('input',{autocapitalize:'none',spellcheck:false,maxLength:100,...oz}),parolaAlan=(etiket,tur,oz)=>alan(etiket,h('input',{type:'password',autocomplete:tur,maxLength:256,autocapitalize:'none',spellcheck:false}),oz);
 // Yeni parola ve tekrarı, altında gücü
 function yeniParolaAlan(kullanici,etiket='Parola'){
- const p=parolaAlan(etiket,'new-password',{ipucu:'En az 12 karakter. Birkaç kelimeyi yan yana yazabilirsin.',bak:v=>H.parolaHata(v,kullanici())}),q=parolaAlan(etiket==='Yeni şifre'?'Yeni şifre (tekrar)':etiket+' tekrar','new-password',{bak:v=>v!==p.i.value?'Parolalar aynı değil':''}),y=h('small'),g=h('div.guc',{role:'status',hidden:true},h('span',{},h('i'),h('i'),h('i')),y);
+ const p=parolaAlan(etiket,'new-password',{ipucu:'En az 15 karakter. Birkaç kelimeyi yan yana yazabilirsin.',bak:v=>H.parolaHata(v,kullanici())}),q=parolaAlan(etiket==='Yeni şifre'?'Yeni şifre (tekrar)':etiket+' tekrar','new-password',{bak:v=>v!==p.i.value?'Parolalar aynı değil':''}),y=h('small'),g=h('div.guc',{role:'status',hidden:true},h('span',{},h('i'),h('i'),h('i')),y);
  p.i.addEventListener('input',()=>{const n=H.parolaGucu(p.i.value,kullanici());g.hidden=!p.i.value;g.dataset.n=n;y.textContent=n?['','Zayıf','İyi','Güçlü'][n]:H.parolaHata(p.i.value,kullanici());});p.append(g);
  return [p,q];
 }
@@ -303,9 +303,12 @@ const girisEkrani=mesaj=>new Promise(ok=>{
  const ekran={
  giris(tamam){
  const k=alan('Kullanıcı adı ya da e-posta',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'next',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),p=parolaAlan('Parola','current-password',{bak:v=>v?'':'Parolanı yaz'}),o=h('input',{type:'checkbox',checked:localStorage.getItem('hatirla')!=='0'});p.i.name='password';
- eskiNot(girisKart('giris','Giriş yap',tamam?h('span.tamamnot',{role:'status'},tamam):mesaj||'Listelerine kaldığın yerden devam et.',[k,p,h('label.onay',{},o,'Bu cihazda oturumum açık kalsın')],'Giriş yap',async()=>{
+ const s=alan('Doğrulama kodu',yazarak({autocomplete:'one-time-code',maxLength:20}),{ipucu:'Uygulamadaki 6 hane ya da bir yedek kod.'});s.hidden=true;
+ eskiNot(girisKart('giris','Giriş yap',tamam?h('span.tamamnot',{role:'status'},tamam):mesaj||'Listelerine kaldığın yerden devam et.',[k,p,s,h('label.onay',{},o,'Bu cihazda oturumum açık kalsın')],'Giriş yap',async()=>{
  ad=H.kullaniciTemiz(k.i.value);if(!k.bak()|!p.bak())return;
- try{await H.giris(ad,p.i.value,o.checked);}catch(e){if(e.kod===401||e.kod===400||e.kod===403){p.i.value='';p.hata(e.message);return;}throw e;}
+ try{await H.giris(ad,p.i.value,o.checked,s.hidden?'':s.i.value.trim());}catch(e){
+ if(e.ikiAdim){s.hidden=false;s.hata(e.message);s.i.focus();return;}if(!s.hidden&&/kodu/i.test(e.message)){s.i.value='';s.hata(e.message);return;}
+ if(e.kod===401||e.kod===400||e.kod===403){p.i.value='';p.hata(e.message);return;}throw e;}
  localStorage.setItem('hatirla',o.checked?'1':'0');await bitir();},
  h('button.bag.unuttum',{type:'button',onclick:()=>girisEkrani.ac('unuttum')},'Şifremi unuttum')));
  },
@@ -360,10 +363,29 @@ async function hesapSil(){
  if(!p.i.value){p.hata('Parolanı yaz');return undefined;}try{await H.hesapSil(p.i.value);}catch(e){if(!(e.kod<500))throw e;p.hata(e.message);return undefined;}return true;},'tehlike']]))return;
  const no=kayit.id;canli?.durdur();await es.kapat();await E.yerelDepo.sil(no).catch(()=>{});await GB.yerelSil(no);yerelTemizle();location.reload();
 }
+async function oturumlar(){
+ const l=await H.oturumlar(),kutu=h('div.oturumlar',{});
+ const satirlar=l.map(o=>{const s=h('div.as',{},h('div.asad',{},h('span',{translate:'no'},H.cihazAdi(o.tarayici)),h('small',{},new Date(o.son_kullanim).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})+(o.ip?' · '+o.ip:''))),
+  h('div.asdenetim',{},o.bu?h('small',{},'Bu cihaz'):h('button',{type:'button',onclick:dene(async()=>{await H.oturumKapat(o.id);s.remove();})},'Kapat')));return s;});
+ kutu.append(h('p',{},'Tanımadığın cihaz varsa kapat ve parolanı değiştir.'),...satirlar);
+ await pencere('Açık oturumlar',kutu,[...(l.length>1?[['Diğerlerini kapat',async()=>{await H.oturumKapat();return true;},'tehlike']]:[]),['Tamam',null,'ana']]);
+}
 async function parolaDegistir(){
  const e=parolaAlan('Şimdiki parola','current-password',{bak:v=>v?'':'Şimdiki parolanı yaz'}),[p,q]=yeniParolaAlan(()=>kayit.kullanici,'Yeni parola');
  await pencere('Parolayı değiştir',h('div',{},h('p',{},'Öbür cihazlardaki oturumların kapanır, burada açık kalır.'),h('input',{type:'text',autocomplete:'username',value:kayit.kullanici,hidden:true}),e,p,q),[['Vazgeç',null],['Değiştir',async()=>{
  if([e,p,q].map(x=>x.bak()).includes(false))return undefined;try{await H.parolaDegis(e.i.value,p.i.value);}catch(x){if(!(x.kod<500))throw x;(/mevcut/i.test(x.message)?e:p).hata(x.message);return undefined;}return true;},'ana']]);
+}
+// İki adımlı giriş: parola, karekod ve ilk kod, yedek kodlar; açıksa kapatma
+async function ikiAdim(){
+ const kalan=await H.ikiAdim(),p=parolaAlan('Parolan','current-password',{bak:v=>v?'':'Parolanı yaz'}),kodAlan=ipucu=>alan('Doğrulama kodu',yazarak({autocomplete:'one-time-code',maxLength:20}),{ipucu,bak:v=>v.trim()?'':'Kodu yaz'});
+ const dene1=async(a,is)=>{try{return await is();}catch(x){if(!(x.kod<500))throw x;a.hata(x.message);return undefined;}};
+ if(kalan!==null){const k=kodAlan('Uygulamadaki 6 hane ya da bir yedek kod.');
+  if(await pencere('İki adımlı giriş açık',h('div',{},h('p',{},'Kalan yedek kod: '+kalan),h('p',{},'Kapatırsan girişte yalnız parolan sorulur.'),p,k),[['Vazgeç',null],['Kapat',async()=>[p,k].map(x=>x.bak()).includes(false)?undefined:dene1(k,()=>H.ikiAdimIs('kapat',{password:p.i.value,code:k.i.value})),'tehlike']]))bildir('İki adımlı giriş kapandı');return;}
+ const b=await pencere('İki adımlı girişi aç',h('div',{},h('p',{},'Girişte parolandan sonra telefonundaki doğrulama uygulamasının kodu da sorulur. Google Authenticator, Microsoft Authenticator gibi bir uygulama yeter.'),p),[['Vazgeç',null],['Devam',async()=>p.bak()?dene1(p,()=>H.ikiAdimIs('baslat',{password:p.i.value})):undefined,'ana']]);if(!b)return;
+ const k=kodAlan('Uygulamada görünen 6 hane.'),kare=document.importNode(new DOMParser().parseFromString(b.qr,'image/svg+xml').documentElement,true);kare.setAttribute('role','img');kare.setAttribute('aria-label','Karekod');kare.style.cssText='display:block;margin:0 auto;width:200px;height:200px;border-radius:8px;stroke:none';
+ const s=await pencere('Uygulamana ekle',h('div',{},h('p',{},'Karekodu doğrulama uygulamanla okut. Okutamıyorsan anahtarı elle yaz:'),kare,h('p',{translate:'no',style:'text-align:center;user-select:all;overflow-wrap:anywhere'},h('code',{},b.secret.match(/.{4}/g).join(' '))),k),[['Vazgeç',null],['Etkinleştir',async()=>k.bak()?dene1(k,()=>H.ikiAdimIs('ac',{code:k.i.value})):undefined,'ana']]);if(!s)return;
+ await pencere('Yedek kodların',h('div',{},h('p',{},'Telefonun yanında yoksa bunlarla girersin. Her biri bir kez geçer. Şimdi sakla, bir daha gösterilmez.'),h('pre',{translate:'no',style:'text-align:center;user-select:all;line-height:1.7'},s.codes.join('\n')),
+  h('button',{type:'button',onclick:()=>{const a=h('a',{href:URL.createObjectURL(new Blob(['BrickLab · '+kayit.kullanici+'\r\n'+s.codes.join('\r\n')+'\r\n'],{type:'text/plain'})),download:'bricklab-yedek-kodlar.txt'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}},'Dosyaya kaydet')),[['Sakladım',async()=>true,'ana']]);
 }
 async function bilgiDuzenle(){
  const g=await H.profil(),n=alan('Ad soyad',h('input',{autocomplete:'name',maxLength:100,value:g.ad||kayit.ad}),{bak:v=>v.trim()?'':'Adını yaz'}),m=alan('E-posta (isteğe bağlı)',yazarak({type:'email',autocomplete:'email',inputMode:'email',maxLength:200,value:g.eposta||''}),{bak:v=>!v.trim()||/^\S+@\S+\.\S+$/.test(v.trim())?'':'E-posta eksik görünüyor'});
@@ -1682,7 +1704,7 @@ async function kaynakSec(k){
 async function kaynakSor(){
  const gerek=()=>!veri.ayar.kaynak||!veri.ayar.tanit;
  if(!gerek()||!es)return;try{await es.cek();}catch{return;}if(!gerek()||durdu||mesgul())return;
- await new Promise(bitti=>{let secim=veri.ayar.kaynak||null,oldu=false,surer=false;tabaka('BrickLab\'a hoş geldin',kapat=>{
+ await new Promise(bitti=>{let secim=veri.ayar.kaynak?V.kaynak(veri.ayar):null,oldu=false,surer=false;tabaka('BrickLab\'a hoş geldin',kapat=>{
   const n=h('p.asnot',{role:'status'},K.KATALOG_NOTU);let s=null;
   const g=T.gezinti(ADIMLAR,{hazir:()=>!!secim&&!surer,icerik:{yildiz:yildizYardim,kaynak:()=>[s=K.kaynakKartlari(arac,secim,k=>{secim=k;g.tazele();}),n]},bitir:async()=>{
     if(surer||!secim)return;surer=true;s.inert=true;g.tazele();n.textContent='Kaydediliyor…';
@@ -1698,7 +1720,7 @@ const tanitimAc=()=>tabaka('BrickLab tanıtımı',kapat=>T.gezinti(ADIMLAR.filte
 const isaret={},gorusArac={...arac,alan,parolaAlan,pencere,onay,grup,indir,ekranYenile,pcDurum,isaret};
 const A=ayarKur({...arac,arac,gorusArac,isaret,pc,get veri(){return veri;},get kayit(){return kayit;},get es(){return es;},get sayfa(){return sayfa;},
  pencere,onay,sor,parolaAlan,ciz,git,ekranYenile,yazVeri,indir,izinAl,tazele,kaynakSec,isikYaz,fiyatSifirla,durumUnut:()=>durumBellek.clear(),katalogUnut(){kategoriBellek.clear();katalog=bosKatalog();},
- listeler,toplamlar,satildiMi,lira,tam,dosyaSec,ornekIndir,disaAktar,eskiBekleyen,eskiAc,bilgiDuzenle,parolaDegistir,cikis,verilerimIndir,hesapSil,yasalIcerik,yildizAc,tanitimAc});
+ listeler,toplamlar,satildiMi,lira,tam,dosyaSec,ornekIndir,disaAktar,eskiBekleyen,eskiAc,bilgiDuzenle,parolaDegistir,oturumlar,ikiAdim,cikis,verilerimIndir,hesapSil,yasalIcerik,yildizAc,tanitimAc});
 // Ürün sayfası (icerik.js)
 // Ekleme alanı: Alış, Satış (teklifte ve istekte onların alanı), Adet, liste ve Ekle. Yazılanlar form içinde durur, sayfa yeniden çizilince kaybolmaz
 function urunEkleme({form:f,urun,renkSec,bitti}){

@@ -96,7 +96,8 @@ export function yedekGerek(v,simdi=Date.now()){
 }
 // Kayıtlı fiyat ne kadar süre yeterli: API'de BrickLink şartı gereği 6 saat, yoksa ayardaki gün (0: yalnızca elle)
 // Fiyatın geldiği yer: hesabın seçimi (ayar.kaynak); seçim yoksa eskisi gibi anahtar varsa BrickLink. Uygulayan sunucudur, burası yalnız ekrana göredir.
-export const kaynak=a=>a.kaynak||(a.api?'bricklink':'sunucu'),blMi=a=>kaynak(a)==='bricklink';
+// 1.0.4 ve öncesi 'sunucu'yu başka adla yazıyordu, hesapta öyle kalmış olabilir.
+export const kaynak=a=>a.kaynak==='bricklink'||!a.kaynak&&a.api?'bricklink':'sunucu',blMi=a=>kaynak(a)==='bricklink';
 export const omur=a=>blMi(a)?SAAT6:a.yenile?a.yenile*864e5:1e13;
 // BrickLink şartı: API'den gelen ürün verisi 6 saatten eskiyse gösterilmez
 export const gecerli=f=>f&&(f.kaynak!=='BrickLink API'||Date.now()-f.alindi<SAAT6)?f:null;

@@ -2,10 +2,10 @@
 import {listeIzi,teklifCevir} from './veri.js';
 import {ileti,iste,kimlikli,listeIsleri,listeleriOku,oz} from './esit.js';
 
-async function tamam(yol,s){const r=await iste(yol,s);if(r.kod>=400){const e=new Error(ileti(r));e.kod=r.kod;throw e;}return r.j;}
+async function tamam(yol,s){const r=await iste(yol,s);if(r.kod>=400){const e=new Error(ileti(r));e.kod=r.kod;e.ikiAdim=r.j?.kod===true;throw e;}return r.j;}
 const yaz=(yol,govde={})=>tamam(yol,{yontem:'POST',govde});
 export const durum=()=>tamam('hesap/durum');
-export const giris=(kullanici,parola,hatirla)=>yaz('hesap/giris',{username:kullanici,password:parola,remember:hatirla});
+export const giris=(kullanici,parola,hatirla,kod)=>yaz('hesap/giris',{username:kullanici,password:parola,remember:hatirla,...(kod&&{code:kod})});
 export const kayit=g=>yaz('hesap/kayit',g);
 export const cikis=()=>yaz('hesap/cikis');
 export const parolaDegis=(eski,yeni)=>yaz('hesap/parola',{current:eski,new:yeni});
@@ -21,17 +21,23 @@ export const profil=()=>tamam('hesap/profil');
 // Sunucu gönderilmeyen alanı boşaltır: önce okunur, yalnız ad ve e-posta değişir
 export async function profilYaz(ad,eposta){const p=await profil(),n=x=>typeof x==='string'?JSON.parse(x):x||{};
  await yaz('hesap/profil',{name:ad,email:eposta,phone:p.telefon||'',profile:n(p.profil),preferences:n(p.tercihler)});}
+export const oturumlar=()=>tamam('hesap/oturumlar');
+export const oturumKapat=(id='')=>yaz('hesap/oturumlar/kapat',{id});
+export const cihazAdi=(t='')=>[/iPhone/.test(t)?'iPhone':/iPad/.test(t)?'iPad':/Android/.test(t)?'Android':/Windows/.test(t)?'Windows':/Mac OS/.test(t)?'Mac':/Linux/.test(t)?'Linux':'',/Edg/.test(t)?'Edge':/Firefox|FxiOS/.test(t)?'Firefox':/Chrome|CriOS/.test(t)?'Chrome':/Safari/.test(t)?'Safari':''].filter(Boolean).join(' · ')||'Bilinmeyen cihaz';
+// İki adımlı giriş: kalan yedek kod sayısı, kapalıysa null
+export const ikiAdim=async()=>(await tamam('hesap/iki-adim')).kalan;
+export const ikiAdimIs=(is,g)=>yaz('hesap/iki-adim/'+is,g);
 export const verilerim=()=>tamam('verilerim');
 export const hesapSil=parola=>yaz('hesap-sil',{parola});
 export const anahtarYaz=k=>tamam('bl-anahtar',{yontem:'PUT',govde:k});
 export const anahtarSil=()=>tamam('bl-anahtar',{yontem:'DELETE'});
 
 // ---- Kayıt kuralları: sunucudakiyle aynı (Altyapi/Parola.cs). Son sözü yine sunucu söyler.
-export const EN_AZ=12;
+export const EN_AZ=15;
 export const kullaniciTemiz=t=>String(t).trim().toLowerCase();
 export const kullaniciHata=t=>!t?'Kullanıcı adını yaz':/[çğıöşüâîû]/.test(t)?'Türkçe harf olmaz. Örnek: ayse.k':!/^[a-z0-9_.@+-]{3,100}$/.test(t)?'En az 3 karakter; harf, rakam ve . _ @ + - olabilir':'';
 export function parolaHata(p,kullanici=''){
- if(p.length<EN_AZ)return p?'En az 12 karakter olmalı, '+(EN_AZ-p.length)+' eksik':'Parola yaz';if(p.length>256)return 'En çok 256 karakter olabilir';
+ if(p.length<EN_AZ)return p?'En az 15 karakter olmalı, '+(EN_AZ-p.length)+' eksik':'Parola yaz';if(p.length>256)return 'En çok 256 karakter olabilir';
  if(kullanici.length>2&&p.toLowerCase().includes(kullanici))return 'Kullanıcı adın parolanın içinde geçmesin';
  return new Set(p).size<5?'Kolay tahmin edilir, farklı karakterler kullan':'';
 }

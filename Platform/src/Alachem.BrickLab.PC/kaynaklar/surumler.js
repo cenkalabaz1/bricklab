@@ -1,6 +1,15 @@
 // Sürüm notları: tek kaynak. En yeni üstte; ilk satır PC programının sürümüdür, Program.cs'teki Surum (sunucu) da listededir (bricklab-ayrim.test.mjs ve GorusTest denetler).
 // Not: yazı ya da [yazı, görüş numarası]. Numara yazılırsa görüşün sahibi "Sürüm notu"na oradan ulaşır.
 export const SURUMLER=[
+{surum:'1.0.14',tarih:'2027-01-02',notlar:[
+ 'İki adımlı giriş: istersen girişte telefonundaki doğrulama uygulamasının kodu da sorulur',
+ 'Açık oturumlarını görür, istediğini kapatırsın',
+ 'Verilerini indirebilir, hesabını bütün verisiyle silebilirsin',
+ 'Yeni şifreler en az 15 karakter; kolay şifreler alınmaz. Eski şifren çalışmaya devam eder',
+ 'KVKK aydınlatma metni yenilendi',
+ 'Yönetici giriş yapınca sunucu yedeği bu bilgisayara da kendiliğinden iner; Dosya ve yedek bölümünden kapatırsan kapalı kalır',
+ 'Yedek, program açılınca ve bağlantı geri gelince de denetlenir'
+]},
 {surum:'1.0.13',tarih:'2027-01-01',notlar:[
  'Giriş ekranına "Şifremi unuttum" geldi: isteğin yöneticiye gider, sana verdiği kodla yeni şifreni koyarsın',
  'Gizlilik metni güncellendi: sistem yöneticisinin neleri görebildiği açıkça yazıyor'

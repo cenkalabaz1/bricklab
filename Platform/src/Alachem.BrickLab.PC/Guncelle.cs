@@ -45,7 +45,7 @@ sealed class Guncelleyici : IAsyncDisposable
 
     internal string Bu { get; init; } = Surum.Bu;
     /// <summary>Uygulamanın kendi deposunun yayınları: pc.json (imzalı bilgi) ve setup.</summary>
-    internal Uri Kaynak { get; init; } = new("https://github.com/cenkalabaz1/bricklab-paket/releases/");
+    internal Uri Kaynak { get; init; } = new("https://github.com/cenkalabaz1/bricklab/releases/");
     internal HttpMessageInvoker Ag { get; init; } = new(new SocketsHttpHandler { UseCookies = false, ActivityHeadersPropagator = null, ConnectTimeout = TimeSpan.FromSeconds(15) });
     bool _denetlendi;
     internal TimeSpan Bekle { get; init; } = TimeSpan.FromSeconds(3);

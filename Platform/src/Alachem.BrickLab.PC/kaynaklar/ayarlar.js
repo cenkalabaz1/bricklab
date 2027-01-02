@@ -26,7 +26,7 @@ export const DIZIN=[
  ['fiyat','kaynak','Fiyat kaynağı','bricklink sunucu nereden'],['fiyat','yenile','Fiyatları yenile','sıklık haftada bir her gün'],['fiyat','cek','Bütün fiyatları şimdi çek','güncelle tazele'],['fiyat','api','BrickLink API anahtarı','bağlantı consumer token çağrı'],['fiyat','apiSil','Anahtarı sil','bricklink api kaldır','anahtar'],
  ['katalog','katalog','Kataloğu güncelle','ürün sayısı yenile minifigür set'],
  ['dosya','yedekAl','Yedek indir','kopya sakla json'],['dosya','yedekYukle','Yedekten yükle','geri yükle kopya'],['dosya','al','Dosyadan al','içe aktar excel bsx csv xml'],['dosya','ver','Dışa aktar','excel bsx kaydet ver'],['dosya','ornek','Örnek Excel','kalıp şablon'],['dosya','sunucuyedek','Sunucu yedeği','gece bilgisayar klasör','sunucuyedek'],
- ['hesap','bilgi','Ad ve e-posta','bilgilerim profil isim'],['hesap','avatar','Hesap rengi','avatar'],['hesap','parola','Parola','şifre güvenlik değiştir'],['hesap','cikis','Çıkış yap','oturum kapat'],['hesap','izin','Fotoğrafla tanıma izni','brickognize kamera gizlilik'],['hesap','verilerim','Verilerimi indir','kvkk kişisel veri'],['hesap','hesapSil','Hesabımı sil','kapat kaldır'],
+ ['hesap','bilgi','Ad ve e-posta','bilgilerim profil isim'],['hesap','avatar','Hesap rengi','avatar'],['hesap','parola','Parola','şifre güvenlik değiştir'],['hesap','ikiAdim','İki adımlı giriş','güvenlik doğrulama kod telefon authenticator'],['hesap','oturumlar','Açık oturumlar','cihaz güvenlik oturum'],['hesap','cikis','Çıkış yap','oturum kapat'],['hesap','izin','Fotoğrafla tanıma izni','brickognize kamera gizlilik'],['hesap','verilerim','Verilerimi indir','kvkk kişisel veri'],['hesap','hesapSil','Hesabımı sil','kapat kaldır'],
  ['yasal','metinler','Gizlilik ve yasal metinler','kvkk koşullar lisans açık rıza'],
  ['gorus','yeniGorus','Yeni görüş','hata bildir fikir soru öneri destek yardım'],
  ['hakkinda','surum','Sürüm','güncelleme güncelle geri dön'],['hakkinda','notlar','Sürüm notları','yenilikler'],['hakkinda','ozellik','Özellikler','neler var'],['hakkinda','yildiz','Yıldızlar ne demek?','renk işaret mavi sarı kırmızı yeşil not istek eksik'],['hakkinda','tanitim','Tanıtımı yeniden izle','başlangıç hoş geldin yardım nasıl']];
@@ -177,7 +177,7 @@ export function kur(o){
   },
   fiyat(){
    const a=ayar(),bl=V.blMi(a),n=h('p.asnot',{role:'status'},a.kaynak?'':'Henüz seçmedin. Şimdilik '+K.KAYNAKLAR[V.kaynak(a)].ad+' kullanılıyor.');
-   const sec=K.kaynakKartlari(o,a.kaynak||null,async y=>{
+   const sec=K.kaynakKartlari(o,a.kaynak?V.kaynak(a):null,async y=>{
     odakTut();sec.inert=true;n.hidden=false;n.textContent='Kaydediliyor…';let oldu=false;try{await o.kaynakSec(y);oldu=true;}catch(e){o.hata(e.message);}
     if(o.sayfa!=='ayar')return;if(oldu)kaydedildi('kaynak');else o.ciz();});n.hidden=!!a.kaynak;sec.dataset.ayar='kaynak';
    const y=h('select',{'aria-labelledby':'as-yenile',onchange:dene(async()=>{await kaydet('yenile',+y.value);await o.tazele();})},YENILE.map(([v,t])=>h('option',{value:String(v)},t)));y.value=String(a.yenile);
@@ -208,7 +208,7 @@ export function kur(o){
      h('dl.sayilar',{},[['Liste',String(o.listeler().length)],['Ürün',tp('adet').toLocaleString('tr-TR')],['Değer',o.lira(tp('bl'))],['Satılan',o.lira(tp('gelir'))]].map(([y,d])=>h('div',{},h('dt',{},y),h('dd',{},d))))),
     eski,
     kart('Profil',isSatir('bilgi','Ad ve e-posta',o.kayit.ad,'Düzenle',o.bilgiDuzenle),satir('avatar','Hesap rengi','',h('div.renkler',{role:'group','aria-label':'Hesap rengi'},RENKLER.map(([r,ad],i)=>{const b=h('button',{type:'button','aria-label':ad,title:ad,'aria-pressed':String(a.avatar===i),onclick:dene(()=>kaydet('avatar',i))});b.style.background=r;return b;})))),
-    kart('Güvenlik',isSatir('parola','Parola','Değişince öbür cihazlardaki oturumların kapanır.','Değiştir',o.parolaDegistir),isSatir('cikis','Oturum','Bu cihazdaki oturumu kapatır.','Çıkış yap',o.cikis)),
+    kart('Güvenlik',isSatir('parola','Parola','Değişince öbür cihazlardaki oturumların kapanır.','Değiştir',o.parolaDegistir),isSatir('ikiAdim','İki adımlı giriş','Parolandan sonra telefonundaki kod da sorulur.','Ayarla',o.ikiAdim),isSatir('oturumlar','Açık oturumlar','Hesabının açık olduğu cihazlar.','Göster',o.oturumlar),isSatir('cikis','Oturum','Bu cihazdaki oturumu kapatır.','Çıkış yap',o.cikis)),
     kart('İzin ve veriler',anahtar('izin','Fotoğrafla tanıma izni',a.izin?'Taradığın fotoğraf Brickognize\'a gider. Kapatırsan yenisi gönderilmez, öncekiler orada kalabilir.':'Kapalı. İlk taramada sorulur; vermezsen fotoğraf gönderilmez.',a.izin,async()=>{odakTut();if(a.izin)await kaydet('izin',false);else if(await o.izinAl())kaydedildi('izin');}),
      isSatir('verilerim','Verilerimi indir','Hesabındaki her şey tek dosyada.','İndir',o.verilerimIndir)),
     tehlike(isSatir('hesapSil','Hesabımı sil','Listelerin, ayarların ve görüşlerin kalıcı olarak silinir.','Hesabımı sil',o.hesapSil,'.tehlike'))];

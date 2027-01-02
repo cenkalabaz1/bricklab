@@ -15,12 +15,12 @@ Lisans listesi: lisans-uret.ps1 (paket.ps1 de çağırır).
 Kurma (her PC):
   1. BrickLab-Kur-<sürüm>.exe dosyasını aç. İmzasız olduğu için Windows uyarabilir: Ek bilgi, Yine de çalıştır.
      Yalnız kendi hazırladığın USB'deki dosyada böyle yap.
-  2. Tailscale yoksa sorulur (sunucu bu bilgisayardaysa sorulmaz), onaylarsan resmî kaynağından kurulur. Yönetici iznini yalnız o ister.
+  2. Tailscale yoksa sorulur (sunucu bu bilgisayardaysa sorulmaz), onaylarsan resmî kaynağından kurulur. Kurulum bundan ayrı olarak, programı Program Files'a koyarken bir kez yönetici izni ister.
      Saatin yanındaki Tailscale simgesinden bir kez giriş yap.
   3. İleri, koşulları kabul et, İleri, Kur, Son. Uygulama ilk açılışta sunucu adresini sorar (setup'ın içinde varsa sormaz).
 
 Güncelleme: yeni setup'ı aç. Adres ve bu bilgisayardaki kopya durur. Anahtarlı sürümde ana sayfadan da olur.
 Adresi değiştirme: Alachem.BrickLab.PC.exe --adres
-Kaldırma: Windows Ayarlar, Uygulamalar, BrickLab. Sunucudaki listelere dokunulmaz; bu bilgisayardaki kopya ayrıca sorulur.
+Kaldırma: Windows Ayarlar, Uygulamalar, BrickLab. Sunucudaki listelere dokunulmaz; bu bilgisayardaki veriler ve inen yedekler, kaldırma penceresinde işaretlemezsen durur.
 
-Kurulan yer: %LOCALAPPDATA%\Programs\BrickLab   Ayar ve pencere: %LOCALAPPDATA%\BrickLabPC
+Kurulan yer: %ProgramFiles%\BrickLab (1.0.13 ve öncesi kendiliğinden oraya taşınır)   Ayar ve pencere: %LOCALAPPDATA%\BrickLabPC

@@ -27,7 +27,7 @@ export function yedekKarti(a){
   const d=await pencere('Yedeği bu bilgisayara al',h('div',{},h('p',{},'Yedek bütün hesapların verisini içerir, şifrelidir ve burada açılamaz. Devam etmek için parolanı yeniden yaz.'),p),[['Vazgeç',null],['Aç',async()=>{if(!p.i.value)throw new Error('Parolanı yaz');return pc('/ac',{parola:p.i.value});},'ana']]);
   if(d)await yenile();
  }
- async function kapat(){if(await onay('Yedeği kapat','Bu bilgisayara yeni yedek inmez. İnmiş dosyalar yerinde kalır.','Kapat')){await pc('/kapat',{});await yenile();}}
+ async function kapat(){if(await onay('Yedeği kapat','Bu bilgisayara yeni yedek inmez, sen açana kadar kapalı kalır. İnmiş dosyalar yerinde kalır.','Kapat')){await pc('/kapat',{});await yenile();}}
  async function iptal(x){
   if(!await onay('Anahtarı iptal et',x.cihaz+' artık yedek alamaz. İnmiş dosyalar orada kalır.','İptal et','tehlike'))return;
   const r=await iste('yedek/anahtar-iptal',{yontem:'POST',govde:{no:x.no}});if(r.kod>=400)throw new Error(ileti(r));await yenile();
@@ -35,7 +35,7 @@ export function yedekKarti(a){
  function ciz(){
   const d=son,oteki=l.filter(x=>!d.acik||x.no!==d.no),odak=s.contains(document.activeElement)&&document.activeElement.dataset.k;
   s.hidden=false;s.replaceChildren(h('h2',{},'Sunucu yedeği'),h('div.asliste',{},...[
-   anahtar('sunucuyedek','Yedeği bu bilgisayara al','Sunucu her gece şifreli yedek alır. Açıkken yedek, BrickLab çalıştığı sürece buraya da iner; son 30 dosya durur.',d.acik,d.acik?kapat:ac,{'data-k':'ac'}),
+   anahtar('sunucuyedek','Yedeği bu bilgisayara al','Sunucu her gece şifreli yedek alır. Yönetici giriş yapınca kendiliğinden açılır: BrickLab açılınca, bağlantı geri gelince ve saatte bir bakılır, son 30 yedek durur. Kapatırsan sen açana kadar kapalı kalır.',d.acik,d.acik?kapat:ac,{'data-k':'ac'}),
    (d.acik||d.sonYedek)&&satir('sonyedek','Son yedek',h('small'+(d.eski?'.eski':''),{role:'status'},sonYazi(d).replace('Son yedek: ','')),d.acik&&h('button',{type:'button','data-k':'simdi',disabled:d.calisiyor,onclick:dene(async()=>{await pc('/simdi',{});await yenile();})},d.calisiyor?'Alınıyor…':'Şimdi al')),
    (d.acik||d.sonYedek)&&satir('yedekyeri','Klasör',d.klasor),d.hata&&h('p.hata',{role:'status'},d.hata),
    oteki.length&&h('h3',{},'Yedek alabilen öbür bilgisayarlar'),...oteki.map(x=>satir('cihaz'+x.no,x.cihaz,x.kisi+(x.gecerli?'':', artık yönetici değil')+'. '+(x.sonKullanim?'Son: '+gun(x.sonKullanim):'Hiç kullanılmadı'),h('button.tehlike',{type:'button','aria-label':x.cihaz+' anahtarını iptal et',onclick:dene(()=>iptal(x))},'İptal et')))].filter(Boolean)));
