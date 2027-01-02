@@ -313,14 +313,14 @@ const girisEkrani=mesaj=>new Promise(ok=>{
  },
  // Şifremi unuttum: e-posta yok. 1) istek yöneticiye gider 2) verdiği kodla yeni şifre konur
  unuttum(){
- const k=alan('Kullanıcı adı',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'send',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),n=h('p.tamamnot',{role:'status',hidden:true});
- girisKart('unuttum','Şifremi unuttum','Kullanıcı adını yaz. İsteğin yöneticiye gider, o da sana bir kod verir. Listelerin silinmez.',[k],'İstek gönder',async()=>{
+ const k=alan('Kullanıcı adı ya da e-posta',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'send',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),n=h('p.tamamnot',{role:'status',hidden:true});
+ girisKart('unuttum','Şifremi unuttum','Kullanıcı adını ya da e-postanı yaz. İsteğin yöneticiye gider, o da sana bir kod verir. Listelerin silinmez.',[k],'İstek gönder',async()=>{
  ad=H.kullaniciTemiz(k.i.value);n.hidden=true;if(!k.bak())return;
  await H.sifreIste(ad);
- n.textContent='İsteğin yöneticiye gitti. Sana 8 haneli bir kod verecek.';n.hidden=false;},n,h('button',{type:'button',onclick:()=>girisEkrani.ac('kod')},'Kodum var'));
+ n.textContent='Bu adla bir hesap varsa isteğin yöneticiye gitti; sana 8 haneli bir kod verecek. Kod gelmezse yazdığın adı denetle.';n.hidden=false;},n,h('button',{type:'button',onclick:()=>girisEkrani.ac('kod')},'Kodum var'));
  },
  kod(){
- const k=alan('Kullanıcı adı',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'next',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),
+ const k=alan('Kullanıcı adı ya da e-posta',yazarak({name:'username',autocomplete:'username',inputMode:'email',enterKeyHint:'next',value:ad}),{bak:v=>v.trim()?'':'Kullanıcı adını yaz'}),
  o=alan('Kod',h('input.kodalan',{name:'code',autocomplete:'one-time-code',autocapitalize:'characters',spellcheck:false,maxLength:20,enterKeyHint:'next',placeholder:'XXXX-XXXX'}),{bak:H.kodHata}),[p,q]=yeniParolaAlan(()=>H.kullaniciTemiz(k.i.value),'Yeni şifre');
  girisKart('kod','Yeni şifreni koy','Yöneticinin verdiği kodu yaz. Kod 30 dakika geçerlidir ve bir kez kullanılır.',[k,o,p,q],'Şifreyi değiştir',async()=>{
  ad=H.kullaniciTemiz(k.i.value);if([k,o,p,q].map(x=>x.bak()).includes(false))return;
