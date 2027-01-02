@@ -111,7 +111,7 @@ dialog p{line-height:1.5}
 .secenek>span{flex:1;min-width:0}.secenek small{display:block;font-weight:400}.secenek>svg{color:var(--soluk)}
 .secenek>svg:first-child{width:38px;height:38px;padding:9px;border-radius:var(--k2);background:var(--yumusak);color:var(--yazi)}
 .secenek>svg.r:first-child{width:32px;height:32px;padding:0;background:none}
-.secenek.tehlike>svg:first-child:not(.r){background:color-mix(in srgb,var(--kirmizi) 10%,var(--kart));color:inherit}.secenek.yedekle>svg:first-child{background:var(--ana);color:var(--ana-yazi)}
+.secenek.tehlike>svg:first-child:not(.r){background:color-mix(in srgb,var(--kirmizi) 10%,var(--kart));color:inherit}
 .ayrac{border-top:1px solid var(--cizgi);margin:8px -18px}
 .ls{display:flex;align-items:center;margin-inline:-8px}.ls .secenek{flex:1;min-width:0}.ls b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ls .secenek>.deger{flex:none}.ls [aria-current]{background:var(--ton);color:var(--vurgu)}.ls .simge{color:var(--soluk)}
 .toplamlar div{display:flex;align-items:baseline;justify-content:space-between;padding:11px 0;border-top:1px solid var(--cizgi)}.toplamlar div:first-child{border:0}.toplamlar dt{color:var(--soluk)}.toplamlar dd{font-weight:600}.toplamlar div:first-child dd{font-size:var(--y5);font-weight:700}
@@ -159,7 +159,7 @@ details ul,.yasal ul{margin:0;padding-left:20px;display:grid;gap:8px;color:var(-
 [data-klavye] dialog:not(.acilir):not(#x){margin-bottom:var(--klavye,0px);max-height:calc(var(--gorunen,100dvh) - max(8px,env(safe-area-inset-top)))}
 /* Sayfa başlığı: Listeler, Katalog, Tara, Ayarlar */
 .bas2{display:flex;align-items:center;gap:8px;min-height:44px}.bas2 :is(h1,h2){flex:1;min-width:0}.bas2>svg.r{width:34px;height:34px}
-:is(.ekle,.diger).var::after{content:'';position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--bl);border:2px solid var(--kart)}.diger.var::after{background:var(--ana)}.bas2 .diger{position:relative}
+.ekle.var::after{content:'';position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--bl);border:2px solid var(--kart)}.bas2 .diger{position:relative}
 
 /* ================ 5. Sayfalar ================ */
 /* ---- Ana sayfanın üstü: liste adı ve düğmeler, toplam, arama */
@@ -493,7 +493,6 @@ textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px s
 .gorusresim .resimac{padding:0;border:0;box-shadow:none}.gorusresim .buyuk{grid-column:1/-1}.gorusresim .buyuk img{height:auto;max-height:75dvh;object-fit:contain}
 .yazisma{display:grid;gap:8px}.yazisma>div{padding:9px 12px;border:1px solid var(--cizgi);border-radius:var(--k2);background:var(--kart)}.yazisma .yon{background:var(--ton)}.yazisma .ic{border-style:dashed;background:var(--yumusak)}
 .bolumler .secenek.yeni>span:first-child{font-weight:700}.bolumler .yeni>span:first-child::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--bl)}
-.surumis{display:grid;gap:10px}.surumis p:empty{display:none}
 
 /* Bilgisayar uygulamasının güncelleme şeridi (pcguncelle.js) */
 .pcguncelle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:8px 8px 8px 14px;border:1px solid var(--cizgi2);border-radius:var(--k3);background:var(--ton)}
@@ -509,9 +508,6 @@ textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px s
 @media(max-width:699px){.surumhap span{display:none}}@media(max-width:479px){.serit:has(.surumhap:not([hidden])) .surumno{display:none}.serit:has(.surumhap:not([hidden])) .konum{visibility:hidden}.surumhap{padding:4px 9px}.surumhap b{display:none}.serit:has(.surumhap:not([hidden])) .surumno{display:inline}}
 @media(max-width:479px){.surumhap{width:36px;padding:0;justify-content:center}}@media(hover:none){.surumhap{min-height:44px;margin:-4px 0}@media(max-width:479px){.surumhap{width:44px}}}
 
-/* Sunucu yedeği (yedek.js) */
-.sunucuyedek .eski{font-weight:600}
-.sunucuyedek .eski::before{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--bl)}
 
 /* Fareli PC: paneller, ayar menüsü ve katalog kaydırmadan ekrana sığsın diye sıkı durur (dokunmatikte 44 piksel kalır) */
 @media(min-width:900px) and (min-height:501px) and (hover:hover){

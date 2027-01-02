@@ -20,12 +20,12 @@ namespace BrickLab.PC;
 /// Yeni yetki vermez: kimlik yine hesabın oturumudur.
 ///   GET  /pc/durum   {durum, ileti, bagli, hedef, surum, sunucuSurum}; durum kodları BagDurum'da
 ///   POST /pc/ayar    bu bilgisayarda adres penceresini açar (adres istekten alınmaz)
-///   /pc/yedek, /pc/guncelleme   YedekUclari.cs, GuncelleUclari.cs
+///   /pc/guncelleme   GuncelleUclari.cs
 /// Bağlantı hatasında uçlar 502 ve {hata, error, kod} verir; kod BagDurum'dakidir.
 /// </summary>
 sealed partial class Iletici : IAsyncDisposable
 {
-    readonly PcAyar _ayar; readonly Baglanti _bag; readonly Gunluk _gunluk; readonly Action? _ayarAc; readonly Yedek? _yedek; readonly Guncelleyici? _guncelle;
+    readonly PcAyar _ayar; readonly Baglanti _bag; readonly Gunluk _gunluk; readonly Action? _ayarAc; readonly Guncelleyici? _guncelle;
     readonly string _host, _koken; readonly WebApplication _app;
     readonly SemaphoreSlim _yoklama = new(1); BagDurum? _son; long _sonZaman;
 
@@ -35,7 +35,7 @@ sealed partial class Iletici : IAsyncDisposable
     // Parça noktayla başlayamaz (.. geçmez); % ve \ hiç yok, adres iki yanda aynı okunur
     [GeneratedRegex("""^/(api|resim|gorsel)(/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)+\z""")] private static partial Regex YolDeseni();
     [GeneratedRegex("""^\?[\x21\x22\x24-\x7e]*\z""")] private static partial Regex SorguDeseni();
-    /// <summary>Sunucunun kendi bilgisayarında iş yapan uçlar ve yedek anahtarını veren uç (YedekUclari.cs); pencereden hiç geçmez.</summary>
+    /// <summary>Sunucunun kendi bilgisayarında iş yapan uçlar ve yedek anahtarını veren uç; pencereden hiç geçmez.</summary>
     [GeneratedRegex("""^/api/(aile|(brickstore|kaynak)-ac|kurulum-[^/]*|yedek/(anahtar|liste|indir))(/|\z)""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)] private static partial Regex Kapali();
 
     static readonly string[] IstekBasliklari = ["Accept", "User-Agent", "X-BrickLab", "X-BrickLab-Istemci", "X-Alachem", "Last-Event-ID"];
@@ -66,9 +66,9 @@ sealed partial class Iletici : IAsyncDisposable
         d["/"] = d["/index.html"]; return d;
     }
 
-    public Iletici(PcAyar ayar, Baglanti bag, Gunluk gunluk, Action? ayarAc = null, Yedek? yedek = null, Guncelleyici? guncelle = null)
+    public Iletici(PcAyar ayar, Baglanti bag, Gunluk gunluk, Action? ayarAc = null, Guncelleyici? guncelle = null)
     {
-        (_ayar, _bag, _gunluk, _ayarAc, _yedek, _guncelle) = (ayar, bag, gunluk, ayarAc, yedek, guncelle); _host = "localhost:" + ayar.Kapi; _koken = "http://" + _host;
+        (_ayar, _bag, _gunluk, _ayarAc, _guncelle) = (ayar, bag, gunluk, ayarAc, guncelle); _host = "localhost:" + ayar.Kapi; _koken = "http://" + _host;
         var b = WebApplication.CreateEmptyBuilder(new());
         b.WebHost.UseKestrelCore().ConfigureKestrel(o =>
         {
@@ -111,7 +111,7 @@ sealed partial class Iletici : IAsyncDisposable
     }
     Task BaglantiHatasi(HttpContext c, string kod)
     {
-        _gunluk.Yaz("bağlantı " + kod); _koptu = true; return Hata(c, 502, _bag.Durum(kod).Ileti, kod);
+        _gunluk.Yaz("bağlantı " + kod); return Hata(c, 502, _bag.Durum(kod).Ileti, kod);
     }
 
     async Task Isle(HttpContext c)
@@ -139,7 +139,6 @@ sealed partial class Iletici : IAsyncDisposable
         if (yol == "/pc/durum" && oku) { await Durum(c); return; }
         if (yol == "/pc/ayar" && HttpMethods.IsPost(q.Method)) { _ayarAc?.Invoke(); await Json(c, 200, new() { ["tamam"] = _ayarAc is not null }); return; }
         if (yol == "/pc/guncelleme" || yol.StartsWith("/pc/guncelleme/", StringComparison.Ordinal)) { await GuncelleIsle(c, yol, oku); return; }
-        if (yol == "/pc/yedek" || yol.StartsWith("/pc/yedek/", StringComparison.Ordinal)) { await YedekIsle(c, yol, oku); return; }
         if (!YolDeseni().IsMatch(yol) || sorgu != "" && !SorguDeseni().IsMatch(sorgu) || Kapali().IsMatch(yol)) { await Hata(c, 404, "Bulunamadı"); return; }
         if (!Yontemler.Contains(q.Method)) { await Hata(c, 405, "İzin yok"); return; }
         var sinir = _bag.Sinir.Istek;
@@ -153,9 +152,6 @@ sealed partial class Iletici : IAsyncDisposable
         await Ilet(c, new Uri(Adres.Yaz(_ayar.Hedef) + yol + sorgu));
     }
 
-    volatile bool _koptu;
-    /// <summary>Kopukluktan sonra sunucudan gelen ilk yanıt: yedek saatini beklemeden bir kez bakar.</summary>
-    void Geldi() { if (_koptu) { _koptu = false; _yedek?.Bagli(); } }
 
     async Task Durum(HttpContext c)
     {
@@ -165,7 +161,6 @@ sealed partial class Iletici : IAsyncDisposable
         try { if (_son is null || Environment.TickCount64 - _sonZaman > 2000) { _son = await _bag.YoklaAsync(c.RequestAborted); _sonZaman = Environment.TickCount64; } d = _son; }
         catch (OperationCanceledException) { return; }
         finally { _yoklama.Release(); }
-        if (d.Kod is BagDurum.Bagli or BagDurum.SunucuEski) Geldi(); else _koptu = true;
         await Json(c, 200, new()
         {
             ["durum"] = d.Kod, ["ileti"] = d.Ileti, ["bagli"] = d.Kod is BagDurum.Bagli or BagDurum.SunucuEski,
@@ -218,7 +213,7 @@ sealed partial class Iletici : IAsyncDisposable
             // BrickLab hiç yönlendirmez ve sıkıştırma istenmedi: ikisi de başka bir sunucuya işaret eder
             if (kod is < 200 or >= 300 and < 400 || r.Content.Headers.ContentEncoding.Any(x => x != "identity") || r.Content.Headers.ContentLength > sinir.Yanit) { await BaglantiHatasi(c, BagDurum.SunucuDegil); return; }
 
-            Geldi(); y.StatusCode = kod;
+            y.StatusCode = kod;
             var b = r.Content.Headers;
             if (b.TryGetValues("Content-Type", out var ct)) y.ContentType = ct.First();
             if (b.TryGetValues("Content-Disposition", out var cd)) y.Headers.ContentDisposition = cd.First();
@@ -251,7 +246,7 @@ sealed partial class Iletici : IAsyncDisposable
         catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException or BadHttpRequestException)
         {
             // Yarım yanıt tamammış gibi görünmesin
-            if (y.HasStarted) { _gunluk.Yaz("yanıt yarıda kaldı"); _koptu = true; c.Abort(); return; }
+            if (y.HasStarted) { _gunluk.Yaz("yanıt yarıda kaldı"); c.Abort(); return; }
             y.Headers.Remove("Set-Cookie"); y.Headers.ContentLength = null;
             if (Govde(e) is { } kotu) { await Hata(c, kotu.StatusCode, kotu.StatusCode == 413 ? "Gönderilen veri çok büyük." : "İstek okunamadı."); return; }
             await BaglantiHatasi(c, _bag.Neden(e));

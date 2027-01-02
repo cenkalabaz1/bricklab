@@ -1,18 +1,17 @@
 // Ayarlar: gruplu menü, ayar arama, bölümler. Uygulamanın parçalarını kur(ortak) ile alır; kendisi uygulama.js'i içe almaz.
-// Üstteki kısım arayüzsüzdür (arayuz.test.mjs). Kaynak seçimi kurulum.js, görüş gorus.js, sürüm hakkinda.js, sunucu yedeği yedek.js'tedir.
+// Üstteki kısım arayüzsüzdür (arayuz.test.mjs). Kaynak seçimi kurulum.js, görüş gorus.js, sürüm hakkinda.js'tedir.
 import * as V from './veri.js';
 import * as H from './hesap.js';
 import * as K from './kurulum.js';
 import * as GB from './gorus.js';
 import * as HK from './hakkinda.js';
-import * as YD from './yedek.js';
 import {BL_MARKA,YASAL_SURUM} from './yasal.js';
 import {SURUMLER} from './surumler.js';
 
 // Menü: [grup, [bölüm, ad, simge, bölümün başındaki açıklama]]
 export const GRUPLAR=[
  ['Uygulama',[['gorunum','Görünüm','gunes','Renkler ve yazı. Bütün cihazlarında aynı olur.'],['liste','Liste ve tarama','liste','Listede ne öne çıksın, kamera nasıl çalışsın.'],['sunucu','Sunucu','sunucu','Listelerinin durduğu sunucunun adresi ve bağlantısı.']]],
- ['Veri',[['fiyat','Fiyat','etiket','Fiyat nereden gelsin, ne sıklıkta yenilensin.'],['katalog','Katalog','kareler','Herkesin ortak kullandığı ürün kayıtları.'],['dosya','Dosya ve yedek','getir','Listelerini dosyadan al, dosyaya ver, yedekle.']]],
+ ['Veri',[['fiyat','Fiyat','etiket','Fiyat nereden gelsin, ne sıklıkta yenilensin.'],['katalog','Katalog','kareler','Herkesin ortak kullandığı ürün kayıtları.'],['dosya','Liste dosyaları','getir','Listelerini dosyadan al, dosyaya ver.']]],
  ['Hesap',[['hesap','Hesap','kisi','Bilgilerin, parolan ve verilerin.'],['yasal','Gizlilik ve yasal','kilit','Hangi verinin neden işlendiği ve kullanım koşulları.']]],
  ['Destek',[['gorus','Görüş bildir','gorus','Fikrini, gördüğün hatayı ya da sorunu yaz. Yanıtı burada okursun.'],['hakkinda','Hakkında','info','Sürüm, yenilikler ve özellikler.']]]];
 export const BOLUMLER=GRUPLAR.flatMap(g=>g[1]);
@@ -25,11 +24,11 @@ export const DIZIN=[
  ['sunucu','sunucuAdres','Sunucu adresi','tailscale bağlantı ip pi link kopyala'],['sunucu','sunucuDurum','Bağlantı','tailscale dene çevrimdışı kopuk'],['sunucu','sunucuDegis','Sunucuyu değiştir','tailscale adres başka yeni pi'],
  ['fiyat','kaynak','Fiyat kaynağı','bricklink sunucu nereden'],['fiyat','yenile','Fiyatları yenile','sıklık haftada bir her gün'],['fiyat','cek','Bütün fiyatları şimdi çek','güncelle tazele'],['fiyat','api','BrickLink API anahtarı','bağlantı consumer token çağrı'],['fiyat','apiSil','Anahtarı sil','bricklink api kaldır','anahtar'],
  ['katalog','katalog','Kataloğu güncelle','ürün sayısı yenile minifigür set'],
- ['dosya','yedekAl','Yedek indir','kopya sakla json'],['dosya','yedekYukle','Yedekten yükle','geri yükle kopya'],['dosya','al','Dosyadan al','içe aktar excel bsx csv xml'],['dosya','ver','Dışa aktar','excel bsx kaydet ver'],['dosya','ornek','Örnek Excel','kalıp şablon'],['dosya','sunucuyedek','Sunucu yedeği','gece bilgisayar klasör','sunucuyedek'],
+ ['dosya','al','Dosyadan al','içe aktar excel bsx csv xml'],['dosya','ver','Dışa aktar','excel bsx kaydet ver'],['dosya','ornek','Örnek Excel','kalıp şablon'],
  ['hesap','bilgi','Ad ve e-posta','bilgilerim profil isim'],['hesap','avatar','Hesap rengi','avatar'],['hesap','parola','Parola','şifre güvenlik değiştir'],['hesap','ikiAdim','İki adımlı giriş','güvenlik doğrulama kod telefon authenticator'],['hesap','oturumlar','Açık oturumlar','cihaz güvenlik oturum'],['hesap','cikis','Çıkış yap','oturum kapat'],['hesap','izin','Fotoğrafla tanıma izni','brickognize kamera gizlilik'],['hesap','verilerim','Verilerimi indir','kvkk kişisel veri'],['hesap','hesapSil','Hesabımı sil','kapat kaldır'],
  ['yasal','metinler','Gizlilik ve yasal metinler','kvkk koşullar lisans açık rıza'],
  ['gorus','yeniGorus','Yeni görüş','hata bildir fikir soru öneri destek yardım'],
- ['hakkinda','surum','Sürüm','güncelleme güncelle geri dön'],['hakkinda','notlar','Sürüm notları','yenilikler'],['hakkinda','ozellik','Özellikler','neler var'],['hakkinda','yildiz','Yıldızlar ne demek?','renk işaret mavi sarı kırmızı yeşil not istek eksik'],['hakkinda','tanitim','Tanıtımı yeniden izle','başlangıç hoş geldin yardım nasıl']];
+ ['hakkinda','surum','Sürüm','güncelleme'],['hakkinda','notlar','Sürüm notları','yenilikler'],['hakkinda','ozellik','Özellikler','neler var'],['hakkinda','yildiz','Yıldızlar ne demek?','renk işaret mavi sarı kırmızı yeşil not istek eksik'],['hakkinda','tanitim','Tanıtımı yeniden izle','başlangıç hoş geldin yardım nasıl']];
 const duz=t=>String(t).toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>'cgiosuaiu'['çğıöşüâîû'.indexOf(c)]).trim();
 export const bolumAd=k=>ALT[k]?.[0]||BOLUMLER.find(b=>b[0]===k)?.[1]||'';
 // Her söz bir kelimenin başında geçmeli; adı tutanlar önce gelir. kosul(ad): koşullu satır şimdi var mı
@@ -51,19 +50,16 @@ export const gorunumYazi=a=>temaAd(a.tema)+', '+kucuk(V.YAZI_BOYLARI[a.yaziBoyu]
 export const listeYazi=a=>(a.goster==='bl'?'Vurgu yok':'Satış vurgulu')+', oto çekim '+(a.oto?'açık':'kapalı');
 export const fiyatYazi=a=>K.KAYNAKLAR[V.kaynak(a)].ad+', '+(V.blMi(a)?a.api?'en çok 6 saatlik':'anahtar girilmedi':a.yenile?kucuk(YENILE.find(x=>x[0]===a.yenile)?.[1]||a.yenile+' günde bir'):'elle yenilenir');
 export const gunYazi=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
-export function gecenGun(t,simdi=Date.now()){
- const g=x=>{const d=new Date(x);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());},n=Math.round((g(simdi)-g(t))/864e5);return n<=0?'bugün':n===1?'dün':n<=30?n+' gün önce':gunYazi(t);
-}
-export const yedekYazi=(a,simdi)=>a.yedek?.tarih?'Son yedek '+gecenGun(a.yedek.tarih,simdi):'Henüz yedek yok';
+
 
 // ---- Ekran
 const RENKLER=[['#ffcf1f','Sarı'],['#5ed3a5','Yeşil'],['#8ab8ff','Mavi'],['#cfa5f3','Mor'],['#ff9d7a','Turuncu'],['#f3f5f8','Beyaz']];
 const TEMA_GRUP=[['BrickLab',['sistem','acik','koyu']],['Açık renkler',['inci','buzul','leylak','kum']],['Koyu renkler',['aurora','gece','nebula','karbon','gul','siyah']]];
-/** o: uygulamanın parçaları (uygulama.js, "Ayarlar"). Döner: sayfa, geri, geriVar, sifirla, yedekAl, yedekYukle, yedekVar */
+/** o: uygulamanın parçaları (uygulama.js, "Ayarlar"). Döner: sayfa, geri, geriVar, sifirla, yedekYukle */
 export function kur(o){
  const {h,ikon,I,dene,pencere,onay,parolaAlan,secimler,simge}=o,$=id=>document.getElementById(id);
- let bolum=null,sekme=0,metin='',odak=null,kayitli=null,kayitSayac,katalogSayi=null,katalogZaman=0,yedekEski=false;
- const ayar=()=>o.veri.ayar,yedekVar=()=>V.yedekGerek(o.veri);
+ let bolum=null,sekme=0,metin='',odak=null,kayitli=null,kayitSayac,katalogSayi=null,katalogZaman=0;
+ const ayar=()=>o.veri.ayar;
 
  // ---- Satır, kart ve denetimler. k: DIZIN'deki satır anahtarı
  const satir=(k,ad,alt,denetim,c='')=>h('div.as'+c,{'data-ayar':k},h('div.asad',{},h('span',{id:'as-'+k},ad),alt&&(alt.nodeType?alt:h('small',{},alt))),denetim&&h('div.asdenetim',{},denetim));
@@ -93,15 +89,7 @@ export function kur(o){
  function odakTut(){const e=document.activeElement,s=e?.closest?.('#sayfa [data-ayar]');if(s&&e.matches(':focus-visible'))odak=[s.dataset.ayar,odaklar(s).indexOf(e)];}
  const bul=k=>document.querySelector('#sayfa [data-ayar="'+k+'"]')||(k==='b-hesap'?document.querySelector('#sayfa [data-ayar="kisi"]'):null);
 
- // ---- Yedek
- async function yedekAl(){
-  const p=parolaAlan('Yedek şifresi (isteğe bağlı)','new-password',{ipucu:'Boş bırakırsan dosyayı eline geçiren herkes listelerini okuyabilir.'}),s=await pencere('Yedek indir',h('div',{},h('p',{},'Listelerin zaten hesabında durur. Yedek, kendinde ayrı bir kopya olsun diyedir.'),p),[['Vazgeç',null],['İndir',()=>[p.i.value],'ana']]);if(!s)return;
-  const veri=o.veri,iz=V.listeIzi(veri),tarih=Date.now(),{api,...ayarlar}=veri.ayar,v={...veri,ayar:ayarlar},kilit=s[0]?{tuz:V.yeniTuz(),tur:V.TUR}:null;
-  const d=new Blob([JSON.stringify({tur:'bricklab-yedek',surum:1,tarih,ad:o.kayit.ad,kilit,veri:kilit?await V.sifrele(await V.anahtar(s[0],kilit.tuz),v):v})]),asim=d.size>V.YEDEK_BOY?'dosya 50 MB sınırını aşıyor':V.sinirAsimi(veri);
-  if(asim&&!await onay('Bu yedek geri yüklenemez','Sebebi: '+asim+'. Önce listeleri bölmen gerekir.','Yine de indir'))return;
-  if(!await o.indir(d,'application/json','bricklab-'+new Date().toISOString().slice(0,10)+'.json')||asim)return;
-  veri.ayar.yedek={tarih,iz};await o.yazVeri();o.ciz();
- }
+ // ---- Eski yedek dosyası: "Dosyadan al" tanır
  async function yedekYukle(f){
   const bozuk=()=>new Error('Yedek dosyası geçersiz'),veri=o.veri;if(f.size>V.YEDEK_BOY)throw new Error('Yedek yüklenmedi: dosya 50 MB sınırını aşıyor.');
   let j;try{j=JSON.parse(await f.text());}catch{throw bozuk();}
@@ -196,10 +184,7 @@ export function kur(o){
    return [kart('Ortak katalog',satir('sayi','Ürün','',n,'.asdeger'),satir('guncel','Son güncelleme','',g,'.asdeger'),satir('fiyatsayi','Kayıtlı fiyat','',f,'.asdeger'),satir('katalog','Kataloğu güncelle',d,b),h('p.asnot',{},'Ürün resimleri sunucuda saklanır; yenisi BrickLink\'ten gelir.'))];
   },
   dosya(){
-   const dosya=h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:dene(async e=>{const f=e.currentTarget.files[0];e.currentTarget.value='';if(f)await yedekYukle(f);})}),y=ayar().yedek?.tarih;
-   return [kart('Yedek',isSatir('yedekAl','Listelerimin yedeği',y?'Son yedek: '+gunYazi(y):'Henüz yedek almadın.','Yedek indir',yedekAl,yedekVar()?'.ana':''),isSatir('yedekYukle','Yedekten yükle','Listeler hesabına eklenir, duran listeler değişmez.','Dosya seç',()=>dosya.click()),dosya),
-    kart('Liste dosyaları',isSatir('al','Dosyadan al','Excel, BSX, CSV, XML, JSON ve TXT','Dosya seç',()=>o.dosyaSec()),isSatir('ver','Dışa aktar','Excel ya da BSX','Aktar',()=>o.disaAktar()),isSatir('ornek','Örnek Excel','Boş kalıp, doldurup geri alırsın.','İndir',()=>o.ornekIndir())),
-    YD.yedekKarti({...o.arac,pencere,onay,parolaAlan,satir,anahtar})];
+   return [    kart('Liste dosyaları',isSatir('al','Dosyadan al','Excel, BSX, CSV, XML, JSON ve TXT','Dosya seç',()=>o.dosyaSec()),isSatir('ver','Dışa aktar','Excel ya da BSX','Aktar',()=>o.disaAktar()),isSatir('ornek','Örnek Excel','Boş kalıp, doldurup geri alırsın.','İndir',()=>o.ornekIndir()))];
   },
   hesap(){
    const a=ayar(),eski=kart('Bu cihazdaki eski listeler'),t=o.listeler().map(o.toplamlar),tp=k=>t.reduce((x,y)=>x+y[k],0);eski.hidden=true;
@@ -227,9 +212,9 @@ export function kur(o){
  function avatar(){const e=h('span.avatar',{'aria-hidden':'true'},[...o.kayit.ad][0].toLocaleUpperCase('tr'));e.style.background=(RENKLER[ayar().avatar]||RENKLER[0])[0];return e;}
 
  // ---- Menü
- const isaretler=()=>({gorus:o.isaret.gorus,hakkinda:o.isaret.hakkinda,dosya:yedekEski?'Sunucu yedeği eskidi':yedekVar()?ayar().yedek?.tarih?'Yedek alma zamanı geldi':'Henüz yedek almadın':''});
+ const isaretler=()=>({gorus:o.isaret.gorus});
  const katalogYaz=k=>{katalogSayi=k.adet;katalogZaman=Date.now();const e=document.querySelector('#sayfa [data-ayar="b-katalog"] small');if(e)e.textContent=degerler.katalog();};
- const degerler={gorunum:()=>gorunumYazi(ayar()),liste:()=>listeYazi(ayar()),sunucu:()=>o.es?.isik==='kirmizi'?'Ulaşılamıyor':'Adres ve bağlantı',fiyat:()=>fiyatYazi(ayar()),katalog:()=>katalogSayi==null?'Ortak ürün kayıtları':katalogSayi?katalogSayi.toLocaleString('tr-TR')+' ürün':'Henüz boş',dosya:()=>yedekYazi(ayar()),
+ const degerler={gorunum:()=>gorunumYazi(ayar()),liste:()=>listeYazi(ayar()),sunucu:()=>o.es?.isik==='kirmizi'?'Ulaşılamıyor':'Adres ve bağlantı',fiyat:()=>fiyatYazi(ayar()),katalog:()=>katalogSayi==null?'Ortak ürün kayıtları':katalogSayi?katalogSayi.toLocaleString('tr-TR')+' ürün':'Henüz boş',dosya:()=>'Excel, BSX, CSV',
   hesap:()=>{const l=o.listeler();return l.length+' liste, '+l.reduce((x,y)=>x+o.toplamlar(y).adet,0).toLocaleString('tr-TR')+' ürün';},yasal:()=>'Son değişiklik '+gunYazi(YASAL_SURUM.slice(0,10)+'T12:00'),
   gorus:()=>{const n=GB.gorusSayi();return n==null?'Fikir, hata, soru':n?n+' görüş':'Henüz görüş yok';},hakkinda:()=>'Sürüm '+SURUMLER[0].surum};
  function menu(acik){
@@ -238,7 +223,7 @@ export function kur(o){
   const g=o.pc.matches?GRUPLAR:[...GRUPLAR.slice(0,2),['Diğer',GRUPLAR.slice(2).flatMap(x=>x[1]).filter(b=>b[0]!=='hesap')]];
   return g.map(([y,l])=>h('div.mgrup',{role:'group','aria-label':y},h('h2',{},y),h('div.bolumler',{},l.map(([k,ad,i])=>h('button.secenek'+(s[k]?'.isaretli':''),{type:'button','data-ayar':'b-'+k,'aria-current':acik===k?'page':null,onclick:()=>ac(k)},ikon(I[i],1),h('span',{},ad,h('small',{},s[k]||degerler[k]())),s[k]&&h('i.nokta',{'aria-hidden':'true'}),ikon(I.sag))))));
  }
- const kosul=k=>k==='anahtar'?!!ayar().api:k==='sunucuyedek'?YD.gorunur():true;
+ const kosul=k=>k==='anahtar'?!!ayar().api:true;
  function sonuclar(){
   const l=ara(metin,kosul);if(!l.length)return [h('p.bossonuc',{},'"'+metin.trim()+'" için ayar bulunamadı.')];
   return [h('div.bolumler',{role:'group','aria-label':'Bulunan ayarlar'},l.map(([b,k,ad])=>h('button.secenek',{type:'button',onclick:()=>ac(b,k)},ikon(I[BOLUMLER.find(x=>x[0]===b)[2]],1),h('span',{},ad,h('small',{},bolumAd(b))),ikon(I.sag))))];
@@ -274,7 +259,6 @@ export function kur(o){
   if(kayitli&&ic&&Date.now()-kayitli.t<2500)ic.querySelector('[data-ayar="'+kayitli.k+'"]')?.closest('section').querySelector('h2')?.append(h('span.kayitli',{'aria-hidden':'true'},ikon(I.tik),kayitli.y));
   if(pc||!sec){
    if(Date.now()-katalogZaman>3e5){katalogZaman=Date.now();V.durum().then(d=>katalogYaz(d.katalog)).catch(()=>{});}
-   YD.yedekEski().then(v=>{if(v!==yedekEski){yedekEski=v;o.ekranYenile();}}).catch(()=>{});
   }
   return {ust,ic:[pc?h('div.ayarduzen',{},menuKap(alt?.[1]||sec),ic):ic||menuKap()],sonra(){
    const m=document.querySelector('#sayfa .ayarmenu');if(m)m.scrollTop=eskiMenu;
@@ -287,5 +271,5 @@ export function kur(o){
  // Menüdeki Ayarlar'a yeniden dokunulunca telefonda başa döner
  function sifirla(){metin='';if(!o.pc.matches)bolum=null;}
  const konum=()=>bolum?ALT[bolum]?.[0]&&typeof ALT[bolum][0]==='string'?ALT[bolum][0]:bolumAd(bolum):null;
- return {sayfa,geri,geriVar,konum,sifirla,yedekAl,yedekYukle,yedekVar,apiGir};
+ return {sayfa,geri,geriVar,konum,sifirla,yedekYukle,apiGir};
 }

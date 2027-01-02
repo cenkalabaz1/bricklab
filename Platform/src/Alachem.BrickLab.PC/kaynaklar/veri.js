@@ -84,15 +84,12 @@ export function temizle(v){
  if(a.kaynak&&typeof a.kaynak==='string')o.ayar.kaynak=a.kaynak==='bricklink'?'bricklink':'sunucu'; // 1.0.4 ve öncesi ikinciyi başka adla yazıyordu; seçim yeniden sorulmasın
  if(a.api&&['ck','cs','tk','ts'].every(k=>/^[A-Za-z0-9]{8,64}$/.test(a.api[k])))o.ayar.api={ck:a.api.ck,cs:a.api.cs,tk:a.api.tk,ts:a.api.ts};
  return o;}
-// ---- Yedek hatırlatma. ayar.yedek: {tarih: son yedek, iz: o andaki listeler, bas: hesabın açıldığı gün}
+// ---- Listelerin izi: eski kayıt hesaba alındı mı diye bakılır
 // Fiyatlar ve kimlikler ize girmez: fiyat yenilemek ya da yedeği geri yüklemek değişiklik sayılmaz
 export function listeIzi(v){
  const t=JSON.stringify(v.listeler.map(l=>[l.ad,!!l.teklif,l.urunler.map(u=>[u.tur,u.kod,u.renk||0,u.durum,u.adet,u.alis,u.satis,u.kom,u.satildi,u.gelen,u.benim,u.not||'',...(u.hedef!=null?[u.hedef]:[]),...(u.yer?['y'+u.yer]:[]),...(u.eksik?[u.eksik.map(x=>[x.kod,x.renk,x.adet])]:[])])]));
  let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
  return (a>>>0).toString(36)+(b>>>0).toString(36);
-}
-export function yedekGerek(v,simdi=Date.now()){
- const y=v.ayar.yedek||{};return v.listeler.some(l=>l.urunler.length)&&simdi-(y.tarih||y.bas||0)>7*864e5&&y.iz!==listeIzi(v);
 }
 // Kayıtlı fiyat ne kadar süre yeterli: API'de BrickLink şartı gereği 6 saat, yoksa ayardaki gün (0: yalnızca elle)
 // Fiyatın geldiği yer: hesabın seçimi (ayar.kaynak); seçim yoksa eskisi gibi anahtar varsa BrickLink. Uygulayan sunucudur, burası yalnız ekrana göredir.

@@ -1,6 +1,10 @@
 // Sürüm notları: tek kaynak. En yeni üstte; ilk satır PC programının sürümüdür, Program.cs'teki Surum (sunucu) da listededir (bricklab-ayrim.test.mjs ve GorusTest denetler).
 // Not: yazı ya da [yazı, görüş numarası]. Numara yazılırsa görüşün sahibi "Sürüm notu"na oradan ulaşır.
 export const SURUMLER=[
+{surum:'1.0.17',tarih:'2027-01-02',notlar:[
+ 'Yedek indirme, geri dönme ve paket yükleme kaldırıldı; listelerin hesabında durur, sunucu yedeği Kontrol\'de',
+ 'Telefonda paylaşınca ve ana ekrana ekleyince yeni simge görünür'
+]},
 {surum:'1.0.16',tarih:'2027-01-02',notlar:[
  'Hesabını silince verilerin 30 gün bekler; bu sürede giriş yaparsan silme iptal olur',
  'Telefonda ayarlar ve üst çubuk daha rahat'

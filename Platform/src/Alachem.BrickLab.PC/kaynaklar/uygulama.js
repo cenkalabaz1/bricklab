@@ -8,7 +8,6 @@ import {METINLER,YASAL_SURUM} from './yasal.js';
 import * as P from './paylas.js';
 import * as O from './ozet.js';
 import * as GB from './gorus.js';
-import * as HK from './hakkinda.js';
 import * as K from './kurulum.js';
 import {kur as icerikKur} from './icerik.js';
 import {DIL,dilYukle,dilSec} from './dil.js';
@@ -431,7 +430,7 @@ async function hesabaGir({me,ilk,cevrimdisi}){
  me.admin=!!d.me.admin;if(kayit?.id===no&&kayit.yonetici!==me.admin){kayit.yonetici=me.admin;sonHesapYaz();ekranYenile();}}return true;};
  const istek=async(yol,s)=>await benMi()?E.iste(yol,s):{kod:401,j:{}};
  const e=new E.Esitleme({hesap:no,kim:{ad:me.name,kullanici:me.username},istek,uygula,mesgul,yakala:()=>{yazVeri().catch(()=>{});},haber:esitYaz}),r=await e.ac(!!cevrimdisi),v=V.bosVeri();
- if(r.listeler.length)v.listeler=r.listeler;if(r.ayar)v.ayar={...v.ayar,...r.ayar};else{v.ayar.yedek={bas:Date.now()};v.ayar.izin=!!ilk?.izin;}
+ if(r.listeler.length)v.listeler=r.listeler;if(r.ayar)v.ayar={...v.ayar,...r.ayar};else v.ayar.izin=!!ilk?.izin;
  v.ayar.api=e.anahtarVar?{sunucuda:true}:null;v.aktif=Math.max(0,v.listeler.findIndex(l=>l.id===r.aktif));
  es=e;gec(me,v);es.baslangic(veri);kayit.hatirla=me.hatirla??me.remembered===true;sonHesapYaz();await yazVeri();
  canliKur(async signal=>await benMi()?E.akisIste(signal):{status:401});
@@ -1122,13 +1121,13 @@ const kisaTarih=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'shor
 const eklemeAc=()=>tabaka('Ürün ekle',kapat=>[secenek(kapat,I.kamera,'Fotoğrafla tara','Ürünü tanır, fiyatını getirir',()=>git('tara')),secenek(kapat,I.ara,'Katalogdan seç','Minifigür, set ve diğerleri',()=>git('katalog')),secenek(kapat,I.arti,'Parça ekle','Rengini ve adedini seç',()=>katalogTur('P')),!liste().istek&&!liste().teklif&&secenek(kapat,I.kareler,'Seti parçalarına ayır','İçindeki parçalar listene girer',()=>katalogTur('S',{ayir:true})),...(liste().istek?[]:[ayrac(),...getirYollari().map(x=>secenek(kapat,...x))])],'#ust .ekle');
 const hepsiniYap=(kapat,l)=>[1,0].filter(d=>listeDurum(l)!==d).map(d=>secenek(kapat,I.durum,'Hepsini '+durumAd(d).toLocaleLowerCase('tr')+' yap',l.urunler.length?'Fiyatlar yeniden sorulur, geri alabilirsin':'Eklenen ürünler böyle gelir',()=>listeCevir(d,l)));
 const birlesen=l=>V.birlesecek(l.urunler);
-const digerAc=()=>{const l=liste(),t=sonKontrol(l);if(l.teklif)return teklifIsler(l,'#ust .diger');if(l.istek)return istekIsler(l,'#ust .diger');tabaka(l.ad,kapat=>[yedekSatir(kapat),geriSecenek(kapat),secenek(kapat,I.etiket,'Toplu fiyatla','Satış fiyatlarını hesapla',fiyatlaAc),secenek(kapat,I.yenile,'BL fiyatlarını yenile',t?'Son kontrol '+kisaTarih(t):'Henüz kontrol edilmedi',()=>tazele(true)),resimSatir(kapat,l),
+const digerAc=()=>{const l=liste(),t=sonKontrol(l);if(l.teklif)return teklifIsler(l,'#ust .diger');if(l.istek)return istekIsler(l,'#ust .diger');tabaka(l.ad,kapat=>[geriSecenek(kapat),secenek(kapat,I.etiket,'Toplu fiyatla','Satış fiyatlarını hesapla',fiyatlaAc),secenek(kapat,I.yenile,'BL fiyatlarını yenile',t?'Son kontrol '+kisaTarih(t):'Henüz kontrol edilmedi',()=>tazele(true)),resimSatir(kapat,l),
  secenek(kapat,I.ver,'Dışa aktar','Excel ya da BSX',()=>disaAktar()),secenek(kapat,I.nokta,'Diğer','Özet, durum değiştirme, silme',()=>seyrekAc(l))],'#ust .diger');};
 // Seyrek işler ayrı pencerede: ana menü kısa kalır. Bütün listeyi çevirmek yalnızca buradan yapılır; üstte düğmesi yok (kullanıcının isteği)
 const seyrekAc=l=>tabaka('Diğer',kapat=>[secenek(kapat,I.grafik,'Özet','Satış, kâr ve fiyat değişimi',()=>git('ozet')),birlesen(l)>0&&secenek(kapat,I.kopya,'Aynı ürünleri birleştir',birlesen(l)+' satır eksilir; satışı ya da notu farklı olan ayrı kalır',()=>{const n=birlesen(l);return islem(d=>V.birlestir(d),n+' satır birleştirildi');}),
  ...hepsiniYap(kapat,l),ayrac(),secenek(kapat,I.cop,'Listeyi sil','',()=>listeSil(l),'.tehlike')],'#ust .diger');
 const resimSatir=(kapat,l)=>l.urunler.some(u=>!satildiMi(u))&&secenek(kapat,I.paylas,'Resim yap, paylaş','Seçtiğin ürünler tek resimde',()=>P.secAc(arac,gorunenler().filter(u=>!satildiMi(u)).map(u=>({u:kartUrunu(u),foto:u}))));
-const istekIsler=(l,capa)=>tabaka(l.ad,kapat=>[yedekSatir(kapat),geriSecenek(kapat),secenek(kapat,I.yenile,'BL fiyatlarını yenile','',()=>tazele(true,[l])),...hepsiniYap(kapat,l),secenek(kapat,I.kalem,'Adını değiştir','',()=>adDegistir(l)),ayrac(),secenek(kapat,I.cop,'İstek listesini sil','',()=>listeSil(l),'.tehlike')],capa);
+const istekIsler=(l,capa)=>tabaka(l.ad,kapat=>[geriSecenek(kapat),secenek(kapat,I.yenile,'BL fiyatlarını yenile','',()=>tazele(true,[l])),...hepsiniYap(kapat,l),secenek(kapat,I.kalem,'Adını değiştir','',()=>adDegistir(l)),ayrac(),secenek(kapat,I.cop,'İstek listesini sil','',()=>listeSil(l),'.tehlike')],capa);
 // Paylaşım resmi ve Özet ayrı dosyadadır (paylas.js, ozet.js); arayüz parçalarını buradan alır
 const arac={h,ikon,I,foto,tabaka,secimler,simge,araKutu,hata,dene,oku,yaz},kartUrunu=u=>P.kartUrunu(u,rozetMetin(u));arac.IOS=IOS;
 const toplamlarAc=()=>tabaka('Toplamlar',()=>{
@@ -1648,7 +1647,7 @@ async function listeSil(l){
  yapildi(l.ad+' silindi',async()=>{if(kayit.id!==p)return;if(bos&&!bos.urunler.length)veri.listeler.splice(veri.listeler.indexOf(bos),1);veri.listeler.splice(i,0,l);veri.aktif=veri.listeler.indexOf(l);await yazVeri();ciz();});
 }
 // ---- Teklif: ana sayfada liste gibi açılır; ona özel olan yalnızca "…" menüsü ve aktarmadır
-const teklifIsler=(l,capa)=>tabaka(tamAd(l),kapat=>[yedekSatir(kapat),geriSecenek(kapat),secenek(kapat,I.tasi,'Listeye aktar','Teklif işi bitince',()=>teklifAktarAc(l,capa)),secenek(kapat,I.ver,'Excel','Karşı tarafa, yalnızca senin teklifinle',async()=>{
+const teklifIsler=(l,capa)=>tabaka(tamAd(l),kapat=>[geriSecenek(kapat),secenek(kapat,I.tasi,'Listeye aktar','Teklif işi bitince',()=>teklifAktarAc(l,capa)),secenek(kapat,I.ver,'Excel','Karşı tarafa, yalnızca senin teklifinle',async()=>{
  if(!l.urunler.length)throw new Error('Teklifte ürün yok');await indir(D.teklifExcel(l.urunler),D.BICIM.xlsx[1],(l.ad.replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').trim()||'Teklif')+' teklif.xlsx');}),
  ...hepsiniYap(kapat,l),secenek(kapat,I.yenile,'BL fiyatlarını yenile','',()=>tazele(true,[l])),secenek(kapat,I.kalem,'Adını değiştir','',()=>adDegistir(l)),ayrac(),secenek(kapat,I.cop,'Teklifi sil','',()=>listeSil(l),'.tehlike')],capa);
 // Ürünler listeye girer, teklif kalkar; geri alınca ikisi de döner. Hesap V.teklifAktar'dadır.
@@ -1681,15 +1680,14 @@ function sayfaListeler(){
  simge(I.nokta,tamAd(l)+': diğer işler',l.teklif?()=>teklifIsler(l,capa):l.istek?()=>istekIsler(l,capa):isler),
  tutar.length>0&&h('dl',{},tutar.map(([y,v])=>h('div',{},h('dt',{},y),h('dd',{},lira(v))))));
  };
- const isler=()=>tabaka('Bütün listeler',kapat=>[yedekSatir(kapat),secenek(kapat,I.yenile,'Bütün fiyatları yenile','',()=>tazele(true,listeler())),secenek(kapat,I.ver,'Dışa aktar','Excel ya da BSX',()=>disaAktar()),ayrac(),...getirYollari().map(x=>secenek(kapat,...x)),secenek(kapat,I.getir,'Örnek Excel indir','Doldurup geri alırsın',ornekIndir)],'#ust .diger');
+ const isler=()=>tabaka('Bütün listeler',kapat=>[secenek(kapat,I.yenile,'Bütün fiyatları yenile','',()=>tazele(true,listeler())),secenek(kapat,I.ver,'Dışa aktar','Excel ya da BSX',()=>disaAktar()),ayrac(),...getirYollari().map(x=>secenek(kapat,...x)),secenek(kapat,I.getir,'Örnek Excel indir','Doldurup geri alırsın',ornekIndir)],'#ust .diger');
  return {ust:h('div.bas2',{},ikon(I.liste,1),h('h1',{},'Listeler'),yazili(simge(I.arti,'Yeni liste',yeniAc(),'.ana'),'Yeni liste'),yazili(digerDugme(isler),'Menü')),
  ic:[h('div.listeduzen',{},h('div.kisayol',{},h('button.secenek',{onclick:()=>git('ozet')},ikon(I.grafik,1),h('span',{},'Özet',h('small',{},'Satış ve kâr')),ikon(I.sag)),h('button.secenek',{onclick:dene(istekAc)},ikon(I.yildiz,1),h('span',{},'İstek listem',h('small'+(istekler().some(firsatSay)?'.firsatyazi':''),{},istekKisa())),ikon(I.sag))),h('div.listeler',{'data-kay':'listeler'},listeler().map(kart)),h('div.teklifler',{'data-kay':'teklifler'},h('div.tekbas',{},h('h2',{},'Teklifler'),h('button',{onclick:yeniAc(true)},ikon(I.arti),'Yeni teklif')),h('div.listeler',{},teklifler().map(kart))))]};
 }
 
 // ---- Ayarlar (ekran ayarlar.js'te; burada yalnız verilen parçalar)
-const yedekSatir=kapat=>A.yedekVar()&&secenek(kapat,I.getir,'Yedek al',veri.ayar.yedek?.tarih?'Son yedek '+gunYazi(veri.ayar.yedek.tarih):'Henüz yedek almadın',()=>A.yedekAl(),'.yedekle');
 const yazili=(d,y)=>{d.append(h('span.dugyazi',{},y));return d;};
-const digerDugme=is=>simge(I.nokta,'Diğer işler'+(A.yedekVar()?', yedek alma zamanı geldi':''),is,'.diger'+(A.yedekVar()?'.var':''));
+const digerDugme=is=>simge(I.nokta,'Diğer işler',is,'.diger');
 // Sunucu kaynağı hesabın kayıtlı ayarından okur: seçim sunucuya yazılmadan geçerli sayılmaz.
 async function kaynakSec(k){
  const a=veri.ayar,eski=a.kaynak,once=V.kaynak(a);a.kaynak=k;await yazVeri();await es.gonder();
@@ -1716,7 +1714,7 @@ async function kaynakSor(){
 const yildizYardim=()=>[yildizRehber(),h('p.asnot',{},'Unutursan sağ üstteki bilgi düğmesine bas.')];
 // Sonradan yeniden izlenen tanıtım: fiyat kaynağı adımı yoktur
 const tanitimAc=()=>tabaka('BrickLab tanıtımı',kapat=>T.gezinti(ADIMLAR.filter(([k])=>k!=='kaynak'),{son:'Bitti',bitir:kapat,icerik:{yildiz:yildizYardim}}).kok);
-// isaret: bölüm satırındaki küçük işaretin yazısı (görüş yanıtı, yeni sürüm)
+// isaret: bölüm satırındaki küçük işaretin yazısı (görüş yanıtı)
 const isaret={},gorusArac={...arac,alan,parolaAlan,pencere,onay,grup,indir,ekranYenile,pcDurum,isaret};
 const A=ayarKur({...arac,arac,gorusArac,isaret,pc,get veri(){return veri;},get kayit(){return kayit;},get es(){return es;},get sayfa(){return sayfa;},
  pencere,onay,sor,parolaAlan,ciz,git,ekranYenile,yazVeri,indir,izinAl,tazele,kaynakSec,isikYaz,fiyatSifirla,durumUnut:()=>durumBellek.clear(),katalogUnut(){kategoriBellek.clear();katalog=bosKatalog();},
@@ -1803,7 +1801,7 @@ document.addEventListener('visibilitychange',()=>{
  gorunumUygula(k=>localStorage.getItem(k));
  await oburleriDurdur();
  await hesapAc();
- GB.baslat(gorusArac,kayit.id);setTimeout(()=>HK.hakkindaBak(gorusArac).then(()=>{if(isaret.hakkinda)ekranYenile();}).catch(()=>{}),3000);
+ GB.baslat(gorusArac,kayit.id);
  // Bağlantı yokken seçim kaydedilemez, sonraki açılışta sorulur
  if(sayfa==='ana')git('ana');esitYaz();kaynakSor().then(eskiOner).catch(e=>hata(e.message));
 })().catch(()=>{$('sayfa').textContent='Veriler açılamadı. Tarayıcının depolama iznini kontrol et.';});
