@@ -359,7 +359,7 @@ async function cikis(){
 async function verilerimIndir(){await yazVeri();await es.gonder();await indir(JSON.stringify(await H.verilerim(),null,1),'application/json','bricklab-verilerim-'+new Date().toISOString().slice(0,10)+'.json');}
 async function hesapSil(){
  const p=parolaAlan('Parolan','current-password');
- if(!await pencere('Hesabımı sil',h('div',{},h('p',{},kayit.ad+' hesabı, bütün listeleri, ayarları, görüşleri ve BrickLink anahtarı sunucudan kalıcı olarak silinir. Geri alınamaz.'),h('button',{type:'button',onclick:dene(verilerimIndir)},ikon(I.getir),'Önce verilerimi indir'),h('input',{type:'text',autocomplete:'username',value:kayit.kullanici,hidden:true}),p),[['Vazgeç',null],['Hesabımı sil',async()=>{
+ if(!await pencere('Hesabımı sil',h('div',{},h('p',{},kayit.ad+' hesabı hemen kapanır; bütün listeleri, ayarları, görüşleri ve BrickLink anahtarı 30 gün sonra kalıcı olarak silinir. Bu sürede giriş yaparsan silmekten vazgeçmiş olursun.'),h('button',{type:'button',onclick:dene(verilerimIndir)},ikon(I.getir),'Önce verilerimi indir'),h('input',{type:'text',autocomplete:'username',value:kayit.kullanici,hidden:true}),p),[['Vazgeç',null],['Hesabımı sil',async()=>{
  if(!p.i.value){p.hata('Parolanı yaz');return undefined;}try{await H.hesapSil(p.i.value);}catch(e){if(!(e.kod<500))throw e;p.hata(e.message);return undefined;}return true;},'tehlike']]))return;
  const no=kayit.id;canli?.durdur();await es.kapat();await E.yerelDepo.sil(no).catch(()=>{});await GB.yerelSil(no);yerelTemizle();location.reload();
 }

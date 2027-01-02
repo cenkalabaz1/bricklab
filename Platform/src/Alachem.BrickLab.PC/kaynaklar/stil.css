@@ -270,7 +270,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--y2)}th,td{text-align:r
 /* Gelinen yol: adlar sığdığı kadar yazar, şimdiki sayfa sonda */
 
 /* ---- Tara */
-.tarabas{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:48px}.tarabas .hedef{flex:1 1 5rem;max-width:max-content;padding:0;min-width:0;text-align:left;gap:4px}.tarabas .hedef>span{min-width:0}.tarabas .hedef :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tarabas .hedef small{font-size:var(--y1);font-weight:400}.tarabas .bolum{flex:none}.tarabas .bolum button{flex:1 0 auto;min-width:44px;padding-inline:8px}
+.tarabas{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:48px}.tarabas .hedef{flex:1 1 5rem;max-width:max-content;padding:0;min-width:0;text-align:left;gap:4px}.tarabas .hedef>span{min-width:0}.tarabas .hedef :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tarabas .hedef small{font-size:var(--y1);font-weight:400}@media(max-width:479px){.tarabas .hedef small{font-size:10.5px;letter-spacing:-.02em}}.tarabas .bolum{flex:none}.tarabas .bolum button{flex:1 0 auto;min-width:44px;padding-inline:8px}
 .taraduzen{display:grid;gap:12px}.taraduzen>*,.karar>*{min-width:0}.karar{display:grid;gap:12px}
 .kamera{position:relative;display:grid;place-items:center;align-content:center;gap:6px;width:100%;height:clamp(200px,var(--ekran) - var(--cubuk) - 224px - var(--sek,0px),620px);padding:20px;text-align:center;background:#101214;color:#f1f3f4;border-radius:var(--k4);overflow:hidden}.kamera small{color:#929b9f}.kamera>svg{width:44px;height:44px;margin-bottom:6px;color:#ffcf1f}
 /* Kare kırpılmaz; dışında kalan yeri aynı görüntünün bulanık hâli doldurur (kullanıcının isteği) */
@@ -507,7 +507,7 @@ textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px s
 .surumhap svg{width:16px;height:16px}.surumhap b{font-weight:650;color:var(--yazi)}.surumhap.yeni{border-color:var(--vurgu);color:var(--vurgu)}.surumhap.yeni b{color:inherit}.surumhap.yeni span::before{content:'· '}
 .surumhap.suruyor svg{animation:hapdon 1s linear infinite}@keyframes hapdon{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.surumhap.suruyor svg{animation:none}}
 @media(max-width:699px){.surumhap span{display:none}}@media(max-width:479px){.serit:has(.surumhap:not([hidden])) .surumno{display:none}.serit:has(.surumhap:not([hidden])) .konum{visibility:hidden}.surumhap{padding:4px 9px}.surumhap b{display:none}.serit:has(.surumhap:not([hidden])) .surumno{display:inline}}
-@media(hover:none){.surumhap{min-height:44px;margin:-4px 0}}
+@media(max-width:479px){.surumhap{width:36px;padding:0;justify-content:center}}@media(hover:none){.surumhap{min-height:44px;margin:-4px 0}@media(max-width:479px){.surumhap{width:44px}}}
 
 /* Sunucu yedeği (yedek.js) */
 .sunucuyedek .eski{font-weight:600}
@@ -563,7 +563,7 @@ dialog.acilir .secimler{gap:6px}dialog.acilir .ls{gap:5px}dialog.acilir .secimle
 
 /* Telefon: ayarlar sayfaya sığsın, uzun liste adı iki satıra bölünsün, yazılı düğmeler Listeler'de de aynı dursun */
 .bas2 .simge:has(.dugyazi){flex-direction:column;gap:3px;width:auto;min-width:48px;min-height:48px;padding:4px 7px}.kimlik .tutar+small{display:block;line-height:1.3}
-@media(max-width:899px){.ayarmenu,.menuic{gap:6px}.ayarmenu .bolumler{padding-block:0}.ayarmenu .bolumler .secenek{min-height:45px;padding-block:1px}.ayarmenu>.kisi{min-height:50px;padding-block:3px}.ayarmenu .mgrup{gap:2px}.ayaricerik .bolumbas p{display:none}.temalar summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600}
+@media(max-width:899px){.ayarmenu,.menuic{gap:6px}.ayarmenu .bolumler{padding-block:0}.ayarmenu .bolumler .secenek{min-height:48px;padding-block:2px}.ayarmenu>.kisi{min-height:50px;padding-block:3px}.ayarmenu .mgrup{gap:2px}.ayaricerik .bolumbas p{display:none}.temalar summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600}
 .bas .ad>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:var(--y4)}}
 .kimlik .tutar[hidden]{display:none}
 /* ---- Parçalar sayfası: üstte ürünün kartı, altında arama ve süzme, sonra liste */

@@ -211,7 +211,7 @@ export function kur(o){
     kart('Güvenlik',isSatir('parola','Parola','Değişince öbür cihazlardaki oturumların kapanır.','Değiştir',o.parolaDegistir),isSatir('ikiAdim','İki adımlı giriş','Parolandan sonra telefonundaki kod da sorulur.','Ayarla',o.ikiAdim),isSatir('oturumlar','Açık oturumlar','Hesabının açık olduğu cihazlar.','Göster',o.oturumlar),isSatir('cikis','Oturum','Bu cihazdaki oturumu kapatır.','Çıkış yap',o.cikis)),
     kart('İzin ve veriler',anahtar('izin','Fotoğrafla tanıma izni',a.izin?'Taradığın fotoğraf Brickognize\'a gider. Kapatırsan yenisi gönderilmez, öncekiler orada kalabilir.':'Kapalı. İlk taramada sorulur; vermezsen fotoğraf gönderilmez.',a.izin,async()=>{odakTut();if(a.izin)await kaydet('izin',false);else if(await o.izinAl())kaydedildi('izin');}),
      isSatir('verilerim','Verilerimi indir','Hesabındaki her şey tek dosyada.','İndir',o.verilerimIndir)),
-    tehlike(isSatir('hesapSil','Hesabımı sil','Listelerin, ayarların ve görüşlerin kalıcı olarak silinir.','Hesabımı sil',o.hesapSil,'.tehlike'))];
+    tehlike(isSatir('hesapSil','Hesabımı sil','Hesabın hemen kapanır, verilerin 30 gün sonra kalıcı olarak silinir.','Hesabımı sil',o.hesapSil,'.tehlike'))];
   },
   yasal:()=>[h('section',{},h('div.yasallar',{'data-ayar':'metinler'},o.yasalIcerik()))],
   gorus:()=>GB.gorusIcerik(),
