@@ -6,7 +6,7 @@ import {olay} from './veri.js';
 // Sunucuyla konuşma sürümü (Program.cs, Istemci). Veri uçlarının biçimi değişince ikisi birlikte artar
 export const ISTEMCI=2;
 // Bu arayüzün sürümü: sw.js'teki önbellek adıyla aynı. Sunucununki (sw.js'ten okunur) farklıysa yeni sürüm vardır
-export const ARAYUZ='1.1u';
+export const ARAYUZ='1.1v';
 const BASLIK={'X-BrickLab':'1','X-Alachem':'1','X-BrickLab-Istemci':String(ISTEMCI)};
 // PC uygulaması 502 yanıtında nedeni ({hata, kod}) söyler; bilinmiyorsa neden boştur
 export class BaglantiYok extends Error{constructor(j){const n=typeof j?.kod==='string'&&typeof j.hata==='string'?j.hata:'';super(n||'Bağlantı yok. BrickLab sunucusuna ulaşılamıyor.');this.neden=n;}}

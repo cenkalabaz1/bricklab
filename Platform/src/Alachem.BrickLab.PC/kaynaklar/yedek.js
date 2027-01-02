@@ -35,7 +35,7 @@ export function yedekKarti(a){
  function ciz(){
   const d=son,oteki=l.filter(x=>!d.acik||x.no!==d.no),odak=s.contains(document.activeElement)&&document.activeElement.dataset.k;
   s.hidden=false;s.replaceChildren(h('h2',{},'Sunucu yedeği'),h('div.asliste',{},...[
-   anahtar('sunucuyedek','Yedeği bu bilgisayara al','Sunucu her gece şifreli yedek alır. Yönetici giriş yapınca kendiliğinden açılır: BrickLab açılınca, bağlantı geri gelince ve saatte bir bakılır, son 30 yedek durur. Kapatırsan sen açana kadar kapalı kalır.',d.acik,d.acik?kapat:ac,{'data-k':'ac'}),
+   anahtar('sunucuyedek','Yedeği bu bilgisayara al','Sunucu her gece şifreli yedek alır. Gerekmez: listelerin sunucuda ve bu programda durur. Açarsan BrickLab çalışırken saatte bir bakılır, son 30 yedek durur.',d.acik,d.acik?kapat:ac,{'data-k':'ac'}),
    (d.acik||d.sonYedek)&&satir('sonyedek','Son yedek',h('small'+(d.eski?'.eski':''),{role:'status'},sonYazi(d).replace('Son yedek: ','')),d.acik&&h('button',{type:'button','data-k':'simdi',disabled:d.calisiyor,onclick:dene(async()=>{await pc('/simdi',{});await yenile();})},d.calisiyor?'Alınıyor…':'Şimdi al')),
    (d.acik||d.sonYedek)&&satir('yedekyeri','Klasör',d.klasor),d.hata&&h('p.hata',{role:'status'},d.hata),
    oteki.length&&h('h3',{},'Yedek alabilen öbür bilgisayarlar'),...oteki.map(x=>satir('cihaz'+x.no,x.cihaz,x.kisi+(x.gecerli?'':', artık yönetici değil')+'. '+(x.sonKullanim?'Son: '+gun(x.sonKullanim):'Hiç kullanılmadı'),h('button.tehlike',{type:'button','aria-label':x.cihaz+' anahtarını iptal et',onclick:dene(()=>iptal(x))},'İptal et')))].filter(Boolean)));

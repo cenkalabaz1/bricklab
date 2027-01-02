@@ -192,7 +192,7 @@ sealed partial class Iletici : IAsyncDisposable
 
     async Task Ilet(HttpContext c, Uri adres)
     {
-        var q = c.Request; var y = c.Response; var sinir = _bag.Sinir; byte[]? giris = null;
+        var q = c.Request; var y = c.Response; var sinir = _bag.Sinir;
         // İstemci giderse, süre dolarsa ya da uygulama kapanırsa iki yan birlikte kapanır
         using var sure = CancellationTokenSource.CreateLinkedTokenSource(c.RequestAborted, _app.Lifetime.ApplicationStopping); sure.CancelAfter(sinir.Hareketsiz);
         try
@@ -208,9 +208,7 @@ sealed partial class Iletici : IAsyncDisposable
             if (Oturum(q) is { } oturum) m.Headers.TryAddWithoutValidation("Cookie", $"{UzakCerez}={oturum}; {Cerez}={oturum}");
             if (c.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true)
             {
-                // Girişin gövdesi küçüktür; yedek kendiliğinden açılabilecekse parola bu iş bitene kadar bellekte kalır
-                if (adres.AbsolutePath == "/api/hesap/giris" && _yedek?.KendiAcilir == true && q.ContentLength is > 0 and <= 4096) { giris = new byte[(int)q.ContentLength]; await q.Body.ReadExactlyAsync(giris, sure.Token); }
-                m.Content = giris is not null ? new ByteArrayContent(giris) : new StreamContent(new Gelen(q.Body, () => sure.CancelAfter(sinir.Hareketsiz)));
+                m.Content = new StreamContent(new Gelen(q.Body, () => sure.CancelAfter(sinir.Hareketsiz)));
                 if (q.ContentLength is { } boy) m.Content.Headers.ContentLength = boy;
                 if (q.ContentType is { } tur) m.Content.Headers.TryAddWithoutValidation("Content-Type", tur);
             }
@@ -228,7 +226,6 @@ sealed partial class Iletici : IAsyncDisposable
             if (r.Headers.TryGetValues("Set-Cookie", out var sc)) foreach (var x in sc) if (CerezCevir(x) is { } yeni)
             {
                 y.Headers.Append("Set-Cookie", yeni);
-                if (giris is not null && kod == 200 && SetCookieHeaderValue.Parse(yeni).Value.Value is { Length: > 0 } yeniOturum) _ = KendiAc(giris, yeniOturum);
             }
             if (kod == 204) return;
             if (b.ContentLength is { } uz) y.ContentLength = uz;

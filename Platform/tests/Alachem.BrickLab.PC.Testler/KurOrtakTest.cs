@@ -77,11 +77,11 @@ public sealed class KurOrtakTest : IDisposable
     [Fact] public void KaldirPenceresi_KutularKapali_SonucNeKaldiginiYazar()
     {
         string a = Path.Combine(_kok, "a"), b = Path.Combine(_kok, "b"); foreach (var k in new[] { a, b }) { Directory.CreateDirectory(k); File.WriteAllText(Path.Combine(k, "x"), "x"); }
-        Kutu veri = Kutu.Veri(a, "ayarın"), yedek = Kutu.Yedek(b), yok = Kutu.Model(Path.Combine(_kok, "yok")); using var p = new KaldirPenceresi("Deneme", System.Drawing.SystemIcons.Application, [veri, yedek, yok], () => "");
+        Kutu veri = Kutu.Veri("ayarın", "Listelerin hesabında durur.", a, Path.Combine(a, "yok")), motor = Kutu.Model(b), yok = Kutu.Model(Path.Combine(_kok, "yok")); using var p = new KaldirPenceresi("Deneme", System.Drawing.SystemIcons.Application, [veri, motor, yok], () => "");
         static IEnumerable<System.Windows.Forms.Control> Hepsi(System.Windows.Forms.Control c) => c.Controls.Cast<System.Windows.Forms.Control>().SelectMany(Hepsi).Prepend(c); string Yazi() => string.Join("\n", Hepsi(p).Select(c => c.Text));
-        var kutular = Hepsi(p).OfType<System.Windows.Forms.CheckBox>().ToList(); Assert.Equal(2, kutular.Count); Assert.All(kutular, c => Assert.False(c.Checked)); Assert.Same(p.CancelButton, p.AcceptButton); foreach (var x in new[] { "Verilerimi de sil (", "inen yedekleri de sil (", "geri alınamaz", "Sunucudaki" }) Assert.Contains(x, Yazi()); Assert.DoesNotContain(_kok, Yazi());
-        kutular[0].Checked = true; Assert.True(veri.Secili); Assert.False(yedek.Secili); Dosyalar.Sil(a); p.Sonuc(null, "Ek not.");
-        Assert.True(p.Bitti); Assert.Contains("Silindi: Program, Verilerim.", Yazi()); Assert.Contains("Duruyor: Sunucudan inen yedekler.", Yazi()); Assert.DoesNotContain(_kok, Yazi());
+        var kutular = Hepsi(p).OfType<System.Windows.Forms.CheckBox>().ToList(); Assert.Equal(2, kutular.Count); Assert.All(kutular, c => Assert.False(c.Checked)); Assert.Same(p.CancelButton, p.AcceptButton); foreach (var x in new[] { "verilerimi de sil (", "motorunu da sil (", "Listelerin hesabında durur.", "Sunucudaki" }) Assert.Contains(x, Yazi()); Assert.DoesNotContain(_kok, Yazi());
+        kutular[0].Checked = true; Assert.True(veri.Secili); Assert.False(motor.Secili); Dosyalar.Sil(a); p.Sonuc(null, "Ek not.");
+        Assert.True(p.Bitti); Assert.Contains("Silindi: Program, Bu bilgisayardaki verilerim.", Yazi()); Assert.Contains("Duruyor: İndirilen çeviri motoru.", Yazi()); Assert.DoesNotContain(_kok, Yazi());
         Assert.Contains("Ek not.", Yazi()); p.Sonuc("Yönetici izni verilmedi.", ""); Assert.False(p.Bitti); Assert.Contains("Kaldırılamadı", Yazi());
     }
 
