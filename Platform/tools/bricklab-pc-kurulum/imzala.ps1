@@ -13,6 +13,7 @@ $Setup = (Resolve-Path -LiteralPath $Setup).ProviderPath; $klasor = Split-Path -
 $liste = Join-Path $klasor 'SHA256SUMS.txt'; if (-not (Test-Path -LiteralPath $liste)) { throw "Bulunamadı: $liste" }
 $satir = @(Get-Content -LiteralPath $liste | Where-Object { $_ })
 if ($satir -cnotcontains "$(Ozet $Setup)  $(Split-Path -Leaf $Setup)") { throw 'Setup SHA256SUMS.txt ile uyuşmuyor; yeniden indir.' }
+if ($Notlar | Where-Object { Test-Path -LiteralPath $_ -ErrorAction SilentlyContinue }) { throw '-Notlar dosya yolu değil, metindir; boş bırakılırsa surumler.js okunur.' }
 if (-not $Notlar) {
   $js = [IO.File]::ReadAllText((Join-Path $root 'src\Alachem.BrickLab.PC\kaynaklar\surumler.js'))
   $m = [regex]::Match($js, "\{surum:'" + [regex]::Escape($surum) + "',tarih:'[\d-]+',notlar:\[(?<n>.*?)\]\}", 'Singleline')
